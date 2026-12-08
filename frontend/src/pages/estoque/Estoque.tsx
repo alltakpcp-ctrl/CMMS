@@ -24,7 +24,7 @@ import { Checkbox } from "../../components/Checkbox";
 import { useToast } from "../../components/ToastProvider";
 import { getErrorMessage } from "../../lib/errors";
 import { Indicacoes } from "./Indicacoes";
-import { formatDateTime } from "../../lib/format";
+import { formatCurrency, formatDateTime } from "../../lib/format";
 import { EstoqueDashboard } from "./EstoqueDashboard";
 
 type ModalType = "entry" | "adjust" | "return" | "part" | null;
@@ -54,7 +54,19 @@ const emptyPartForm = {
   minStock: "" as string,
   maxStock: "" as string,
   location: "",
+  unitCost: "" as string,
 };
+
+// Valor unitário: aceita "11,92" ou "11.92"; vazio = sem valor. O backend devolve Decimal como string.
+function parseMoney(raw: string): number | null | "invalid" {
+  const t = raw.trim().replace(/\s/g, "").replace(/^R\$/i, "");
+  if (t === "") return null;
+  const normalized = t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t;
+  const n = Number(normalized);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : "invalid";
+}
+const toNumberOrNull = (v: unknown): number | null =>
+  v === null || v === undefined || v === "" ? null : Number(v);
 
 export default function Estoque() {
   const { token, user } = useAuth();
@@ -158,6 +170,7 @@ export default function Estoque() {
       minStock: part.minStock === null ? "" : String(part.minStock),
       maxStock: part.maxStock === null ? "" : String(part.maxStock),
       location: part.location ?? "",
+      unitCost: toNumberOrNull(part.unitCost) === null ? "" : String(toNumberOrNull(part.unitCost)).replace(".", ","),
     });
     setModal("part");
   }
@@ -249,6 +262,8 @@ export default function Estoque() {
     const minStock = partForm.minStock === "" ? undefined : Number(partForm.minStock);
     const maxStock = partForm.maxStock === "" ? undefined : Number(partForm.maxStock);
     const location = partForm.location.trim() === "" ? undefined : partForm.location.trim();
+    const unitCost = parseMoney(partForm.unitCost);
+    if (unitCost === "invalid") return showError("Valor unitário inválido. Use, por exemplo, 11,92.");
 
     setSubmitting(true);
     try {
@@ -258,6 +273,7 @@ export default function Estoque() {
           minStock: partForm.minStock === "" ? null : Number(partForm.minStock),
           maxStock: partForm.maxStock === "" ? null : Number(partForm.maxStock),
           location: partForm.location.trim() === "" ? null : partForm.location.trim(),
+          unitCost,
         });
         showSuccess("Peça atualizada.");
       } else {
@@ -268,6 +284,7 @@ export default function Estoque() {
           minStock,
           maxStock,
           location,
+          unitCost,
         });
         showSuccess("Peça criada.");
       }
@@ -405,6 +422,7 @@ export default function Estoque() {
                 { header: "Descrição", cell: (p) => p.description },
                 { header: "Unidade", cell: (p) => p.unit },
                 { header: "Saldo", cell: (p) => p.stockQty },
+                { header: "Valor unit.", cell: (p) => formatCurrency(toNumberOrNull(p.unitCost)) },
                 { header: "Mínimo", cell: (p) => p.minStock ?? "—" },
                 { header: "Máximo", cell: (p) => p.maxStock ?? "—" },
                 {
@@ -722,6 +740,13 @@ export default function Estoque() {
               value={partForm.unit}
               onChange={(e) => setPartForm({ ...partForm, unit: e.target.value })}
               required
+            />
+            <Input
+              label="Valor unitário em R$ (opcional)"
+              inputMode="decimal"
+              placeholder="Ex.: 11,92"
+              value={partForm.unitCost}
+              onChange={(e) => setPartForm({ ...partForm, unitCost: e.target.value })}
             />
             <Input
               label="Estoque mínimo (opcional)"

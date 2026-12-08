@@ -7,6 +7,7 @@ export const createPartSchema = z.object({
   minStock: z.number().int().min(0).optional(),
   maxStock: z.number().int().min(0).optional(),
   location: z.string().optional(),
+  unitCost: z.number().nonnegative().nullable().optional(),
 });
 
 export const updatePartSchema = z.object({
@@ -14,6 +15,8 @@ export const updatePartSchema = z.object({
   minStock: z.number().int().min(0).nullable().optional(),
   maxStock: z.number().int().min(0).nullable().optional(),
   location: z.string().nullable().optional(),
+  /** Valor unitário em R$ (2 casas; `null` limpa). */
+  unitCost: z.number().nonnegative().nullable().optional(),
 });
 
 export type CreatePartInput = z.infer<typeof createPartSchema>;

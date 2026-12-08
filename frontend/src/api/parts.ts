@@ -8,6 +8,7 @@ export interface PartInput {
   minStock?: number | null;
   maxStock?: number | null;
   location?: string | null;
+  unitCost?: number | null;
 }
 
 export function listParts(token: string) {

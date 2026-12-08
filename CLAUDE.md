@@ -396,6 +396,9 @@ futuro cron que não existe), `active`, `createdAt`.
   padrão; `--apply` grava; `--env=.env.prod` aponta o banco). `Part.code` numérico =
   `CODPROD` do Sankhya; códigos `P…` são próprios do CMMS e foram casados por
   similaridade de nome (confiança alta/média) — 470 de 776 peças com valor.
+  O cadastro de peças (`/estoque`, aba Peças) mostra a coluna "Valor unit." e o
+  formulário aceita/edita `unitCost` (`POST`/`PUT /parts`, `null` limpa). A API
+  devolve `unitCost` (Decimal) como **string** — converter com `Number()` na UI.
 
 ### WorkOrder (OS)
 `id`, `number` (única, auto-gerada — §7), `type` (CORRETIVA | PREVENTIVA |
