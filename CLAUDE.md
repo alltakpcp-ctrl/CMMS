@@ -387,6 +387,11 @@ futuro cron que não existe), `active`, `createdAt`.
 `id`, `code` (único), `description`, `unit`, `stockQty` (cache), `minStock`?,
 `maxStock`?, `unitCost`?, `location`?, `sectorId`? (→ Sector),
 `stockStatusOverride`?, `active` (default `true`), `createdAt`, `updatedAt`.
+- `unitCost` foi preenchido em 08/12/2026 com o último custo sem ICMS do Sankhya
+  (`TGFCUS.CUSSEMICM`) por `scripts/update-unit-cost-sankhya.ts` (dry-run por
+  padrão; `--apply` grava; `--env=.env.prod` aponta o banco). `Part.code` numérico =
+  `CODPROD` do Sankhya; códigos `P…` são próprios do CMMS e foram casados por
+  similaridade de nome (confiança alta/média) — 470 de 776 peças com valor.
 
 ### WorkOrder (OS)
 `id`, `number` (única, auto-gerada — §7), `type` (CORRETIVA | PREVENTIVA |
