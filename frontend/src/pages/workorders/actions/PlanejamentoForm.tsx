@@ -118,14 +118,14 @@ export function PlanejamentoForm({ workOrder, onSuccess, onClose }: ActionFormPr
           options={tecnicoOptions}
           placeholder="Buscar técnico…"
         />
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-muted-foreground">
           Manutentores envolvidos: {1 + assigneeIds.length} (1 responsável principal + {assigneeIds.length} de apoio)
         </p>
       </div>
 
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-sm font-medium text-slate-700">Peças</p>
+          <p className="text-sm font-medium text-foreground">Peças</p>
           <Button type="button" variant="secondary" onClick={addPartLine}>
             + Adicionar peça
           </Button>
@@ -160,7 +160,7 @@ export function PlanejamentoForm({ workOrder, onSuccess, onClose }: ActionFormPr
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-medium text-slate-700">Ferramentas</p>
+        <p className="mb-2 text-sm font-medium text-foreground">Ferramentas</p>
         <div className="flex items-start gap-2">
           <div className="flex-1">
             <Input
@@ -182,7 +182,7 @@ export function PlanejamentoForm({ workOrder, onSuccess, onClose }: ActionFormPr
         {tools.length > 0 && (
           <ul className="mt-2 space-y-1">
             {tools.map((tool, index) => (
-              <li key={index} className="flex items-center justify-between rounded border border-slate-200 px-3 py-1 text-sm">
+              <li key={index} className="flex items-center justify-between rounded-md border border-border px-3 py-1 text-sm">
                 {tool}
                 <Button type="button" variant="ghost" onClick={() => removeTool(index)}>
                   Remover
@@ -194,7 +194,7 @@ export function PlanejamentoForm({ workOrder, onSuccess, onClose }: ActionFormPr
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-medium text-slate-700">EPIs</p>
+        <p className="mb-2 text-sm font-medium text-foreground">EPIs</p>
         <div className="flex items-start gap-2">
           <div className="flex-1">
             <Input
@@ -216,7 +216,7 @@ export function PlanejamentoForm({ workOrder, onSuccess, onClose }: ActionFormPr
         {ppe.length > 0 && (
           <ul className="mt-2 space-y-1">
             {ppe.map((item, index) => (
-              <li key={index} className="flex items-center justify-between rounded border border-slate-200 px-3 py-1 text-sm">
+              <li key={index} className="flex items-center justify-between rounded-md border border-border px-3 py-1 text-sm">
                 {item}
                 <Button type="button" variant="ghost" onClick={() => removePpe(index)}>
                   Remover
@@ -227,7 +227,7 @@ export function PlanejamentoForm({ workOrder, onSuccess, onClose }: ActionFormPr
         )}
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onClose}>

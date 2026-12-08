@@ -1,3 +1,4 @@
+import { CheckCircle2, XCircle } from "lucide-react";
 import { createContext, ReactNode, useCallback, useContext, useState } from "react";
 
 type ToastKind = "error" | "success";
@@ -44,11 +45,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role="alert"
-            className={`max-w-sm rounded-lg px-4 py-3 text-sm shadow-lg ${
-              toast.kind === "error" ? "bg-red-600 text-white" : "bg-green-600 text-white"
-            }`}
+            className="flex max-w-sm animate-fade-in-up items-start gap-2.5 rounded-lg border bg-background px-4 py-3 text-sm text-foreground shadow-lg"
           >
-            {toast.message}
+            {toast.kind === "error" ? (
+              <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden />
+            ) : (
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-status-ok" aria-hidden />
+            )}
+            <span>{toast.message}</span>
           </div>
         ))}
       </div>

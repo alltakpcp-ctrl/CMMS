@@ -18,26 +18,26 @@ export function Table<T>({ columns, rows, rowKey, onRowClick }: TableProps<T>) {
 
   return (
     <>
-      <div className="hidden overflow-x-auto rounded-lg border border-slate-200 bg-white md:block">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <div className="hidden overflow-x-auto rounded-lg border bg-card text-card-foreground shadow-sm md:block">
+        <table className="w-full caption-bottom text-left text-sm">
+          <thead className="border-b bg-muted/50">
             <tr>
               {columns.map((col) => (
-                <th key={col.header} className={`px-4 py-3 font-medium ${col.className ?? ""}`}>
+                <th key={col.header} className={`h-12 px-4 text-left align-middle font-medium text-muted-foreground ${col.className ?? ""}`}>
                   {col.header}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="[&_tr:last-child]:border-0">
             {rows.map((row) => (
               <tr
                 key={rowKey(row)}
                 onClick={() => onRowClick?.(row)}
-                className={onRowClick ? "cursor-pointer hover:bg-slate-50" : ""}
+                className={`border-b transition-colors hover:bg-accent ${onRowClick ? "cursor-pointer" : ""}`}
               >
                 {columns.map((col) => (
-                  <td key={col.header} className={`px-4 py-3 text-slate-700 ${col.className ?? ""}`}>
+                  <td key={col.header} className={`p-4 align-middle text-foreground ${col.className ?? ""}`}>
                     {col.cell(row)}
                   </td>
                 ))}
@@ -52,21 +52,21 @@ export function Table<T>({ columns, rows, rowKey, onRowClick }: TableProps<T>) {
           <div
             key={rowKey(row)}
             onClick={() => onRowClick?.(row)}
-            className={`rounded-lg border border-slate-200 bg-white p-4 shadow-sm ${
-              onRowClick ? "cursor-pointer" : ""
+            className={`rounded-lg border bg-card p-4 text-card-foreground shadow-sm ${
+              onRowClick ? "cursor-pointer transition-colors hover:bg-accent" : ""
             }`}
           >
             <div className="space-y-2">
               {fieldColumns.map((col) => (
                 <div key={col.header} className="flex items-start justify-between gap-2">
-                  <span className="text-xs text-gray-500">{col.header}</span>
-                  <span className="text-right text-sm text-slate-700">{col.cell(row)}</span>
+                  <span className="text-xs text-muted-foreground">{col.header}</span>
+                  <span className="text-right text-sm text-foreground">{col.cell(row)}</span>
                 </div>
               ))}
             </div>
 
             {actionColumns.length > 0 && (
-              <div className="mt-3 border-t border-slate-100 pt-3" onClick={(e) => e.stopPropagation()}>
+              <div className="mt-3 border-t pt-3" onClick={(e) => e.stopPropagation()}>
                 {actionColumns.map((col) => (
                   <div key={col.header}>{col.cell(row)}</div>
                 ))}

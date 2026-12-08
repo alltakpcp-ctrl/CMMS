@@ -54,8 +54,8 @@ export default function PreventivasTecnico() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Preventivas</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-xl font-semibold text-foreground">Preventivas</h1>
+        <p className="text-sm text-muted-foreground">
           Calendário de preventivas — adicione novas preventivas (gera a OS na hora) e veja as já programadas.
         </p>
       </div>
@@ -63,9 +63,9 @@ export default function PreventivasTecnico() {
       <MaintenanceCalendar />
 
       <Card>
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">Minhas OS preventivas programadas</h2>
+        <h2 className="mb-3 text-sm font-semibold text-foreground">Minhas OS preventivas programadas</h2>
         {loading ? (
-          <p className="text-sm text-slate-500">Carregando…</p>
+          <p className="text-sm text-muted-foreground">Carregando…</p>
         ) : items.length === 0 ? (
           <EmptyState
             title="Nenhuma preventiva programada"
@@ -77,7 +77,7 @@ export default function PreventivasTecnico() {
             rowKey={(wo) => wo.id}
             onRowClick={(wo) => navigate(`/ordens/${wo.id}`)}
             columns={[
-              { header: "Número", cell: (wo) => <span className="font-medium text-slate-900">{wo.number}</span> },
+              { header: "Número", cell: (wo) => <span className="font-medium text-foreground">{wo.number}</span> },
               { header: "Ativo", cell: (wo) => wo.asset.name },
               { header: "Início", cell: (wo) => formatDateTime(wo.scheduledStart) },
               { header: "Fim", cell: (wo) => formatDateTime(wo.scheduledEnd) },

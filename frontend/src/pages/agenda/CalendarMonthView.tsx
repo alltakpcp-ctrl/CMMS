@@ -14,10 +14,10 @@ interface CalendarMonthViewProps {
 
 export function CalendarMonthView({ weeks, reference, today, eventsByDay, onEventClick }: CalendarMonthViewProps) {
   return (
-    <div className="overflow-hidden rounded-lg border border-slate-200">
-      <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50">
+    <div className="overflow-hidden rounded-lg border border-border">
+      <div className="grid grid-cols-7 border-b border-border bg-muted/50">
         {WEEKDAY_LABELS.map((label) => (
-          <div key={label} className="px-2 py-2 text-center text-xs font-medium text-slate-500">
+          <div key={label} className="px-2 py-2 text-center text-xs font-medium text-muted-foreground">
             {label}
           </div>
         ))}
@@ -33,17 +33,17 @@ export function CalendarMonthView({ weeks, reference, today, eventsByDay, onEven
             return (
               <div
                 key={toDateKey(day)}
-                className={`min-h-[110px] border-b border-r border-slate-200 p-1.5 last:border-r-0 ${
-                  isSameMonth(day, reference) ? "bg-white" : "bg-slate-50"
+                className={`min-h-[110px] border-b border-r border-border p-1.5 last:border-r-0 ${
+                  isSameMonth(day, reference) ? "bg-card" : "bg-muted/50"
                 }`}
               >
                 <span
                   className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs ${
                     isSameDay(day, today)
-                      ? "bg-slate-900 font-semibold text-white"
+                      ? "bg-primary font-semibold text-primary-foreground"
                       : isSameMonth(day, reference)
-                      ? "text-slate-700"
-                      : "text-slate-400"
+                      ? "text-foreground"
+                      : "text-muted-foreground"
                   }`}
                 >
                   {day.getDate()}
@@ -58,8 +58,8 @@ export function CalendarMonthView({ weeks, reference, today, eventsByDay, onEven
                         type="button"
                         title={plan.title}
                         onClick={(e) => onEventClick(plan, e.currentTarget.getBoundingClientRect())}
-                        className={`block w-full truncate rounded px-1.5 py-0.5 text-left text-xs font-medium ${colors.bg} ${colors.text} ${
-                          plan.isOverdue ? "ring-1 ring-inset ring-red-500" : ""
+                        className={`block w-full truncate rounded-md px-1.5 py-0.5 text-left text-xs font-medium ${colors.bg} ${colors.text} ${
+                          plan.isOverdue ? "ring-1 ring-inset ring-destructive" : ""
                         }`}
                       >
                         {plan.isOverdue && "⚠ "}
@@ -67,7 +67,7 @@ export function CalendarMonthView({ weeks, reference, today, eventsByDay, onEven
                       </button>
                     );
                   })}
-                  {hidden > 0 && <p className="px-1.5 text-xs text-slate-500">+{hidden} mais</p>}
+                  {hidden > 0 && <p className="px-1.5 text-xs text-muted-foreground">+{hidden} mais</p>}
                 </div>
               </div>
             );

@@ -64,61 +64,61 @@ export function MaintenancePlanEventPopover({
     <div
       ref={ref}
       style={computeStyle(anchorRect)}
-      className="fixed z-50 max-h-[80vh] overflow-y-auto rounded-lg border border-slate-200 bg-white p-4 shadow-xl"
+      className="fixed z-50 max-h-[80vh] overflow-y-auto rounded-lg border border-border bg-card p-4 shadow-xl"
     >
       <div className="mb-3 flex items-start justify-between gap-2">
-        <h3 className="text-sm font-semibold text-slate-900">{plan.title}</h3>
-        <button onClick={onClose} className="shrink-0 text-slate-400 hover:text-slate-600" aria-label="Fechar">
+        <h3 className="text-sm font-semibold text-foreground">{plan.title}</h3>
+        <button onClick={onClose} className="shrink-0 text-muted-foreground hover:text-foreground" aria-label="Fechar">
           ✕
         </button>
       </div>
 
       <dl className="space-y-2 text-sm">
         <div className="flex justify-between gap-3">
-          <dt className="text-slate-500">Ativo</dt>
-          <dd className="text-right text-slate-800">{plan.asset.name}</dd>
+          <dt className="text-muted-foreground">Ativo</dt>
+          <dd className="text-right text-foreground">{plan.asset.name}</dd>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <dt className="text-slate-500">Disciplina</dt>
-          <dd className={`rounded px-1.5 py-0.5 text-xs font-medium ${colors.bg} ${colors.text}`}>
+          <dt className="text-muted-foreground">Disciplina</dt>
+          <dd className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${colors.bg} ${colors.text}`}>
             {MAINTENANCE_DISCIPLINE_LABELS[plan.discipline]}
           </dd>
         </div>
         <div className="flex justify-between gap-3">
-          <dt className="text-slate-500">Prioridade</dt>
-          <dd className="text-slate-800">{PRIORITY_LABELS[plan.priority]}</dd>
+          <dt className="text-muted-foreground">Prioridade</dt>
+          <dd className="text-foreground">{PRIORITY_LABELS[plan.priority]}</dd>
         </div>
         {plan.openWorkOrder?.scheduledStart ? (
           <>
             <div className="flex justify-between gap-3">
-              <dt className="text-slate-500">Início programado</dt>
-              <dd className="text-slate-800">{formatDate(plan.openWorkOrder.scheduledStart)}</dd>
+              <dt className="text-muted-foreground">Início programado</dt>
+              <dd className="text-foreground">{formatDate(plan.openWorkOrder.scheduledStart)}</dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-slate-500">Fim programado</dt>
-              <dd className="text-slate-800">{formatDate(plan.openWorkOrder.scheduledEnd)}</dd>
+              <dt className="text-muted-foreground">Fim programado</dt>
+              <dd className="text-foreground">{formatDate(plan.openWorkOrder.scheduledEnd)}</dd>
             </div>
           </>
         ) : (
           <div className="flex justify-between gap-3">
-            <dt className="text-slate-500">Vencimento</dt>
-            <dd className="text-slate-800">{formatDate(plan.dueDate)}</dd>
+            <dt className="text-muted-foreground">Vencimento</dt>
+            <dd className="text-foreground">{formatDate(plan.dueDate)}</dd>
           </div>
         )}
         {plan.isOverdue && (
           <div className="flex justify-between gap-3">
-            <dt className="text-red-600">Vencido — prazo limite</dt>
-            <dd className="font-medium text-red-600">{formatDate(plan.deadline)}</dd>
+            <dt className="text-destructive">Vencido — prazo limite</dt>
+            <dd className="font-medium text-destructive">{formatDate(plan.deadline)}</dd>
           </div>
         )}
         <div className="flex justify-between gap-3">
-          <dt className="text-slate-500">Responsável</dt>
-          <dd className="text-slate-800">{plan.responsible ?? "—"}</dd>
+          <dt className="text-muted-foreground">Responsável</dt>
+          <dd className="text-foreground">{plan.responsible ?? "—"}</dd>
         </div>
       </dl>
 
       {plan.isProjected && (
-        <p className="mt-3 rounded bg-slate-50 px-2 py-1.5 text-xs text-slate-500">
+        <p className="mt-3 rounded-md bg-muted/50 px-2 py-1.5 text-xs text-muted-foreground">
           Data projetada a partir da periodicidade — o vencimento real deste ciclo só é
           calculado quando o ciclo anterior for encerrado, e pode antecipar ou atrasar
           esta data.
@@ -126,9 +126,9 @@ export function MaintenancePlanEventPopover({
       )}
 
       {actions.length > 0 && (
-        <div className="mt-3 border-t border-slate-100 pt-3">
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Checklist</p>
-          <ol className="list-decimal space-y-1 pl-4 text-sm text-slate-700">
+        <div className="mt-3 border-t border-border pt-3">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Checklist</p>
+          <ol className="list-decimal space-y-1 pl-4 text-sm text-foreground">
             {actions.map((action, i) => (
               <li key={i}>{action}</li>
             ))}

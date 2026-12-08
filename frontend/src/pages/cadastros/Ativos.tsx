@@ -131,13 +131,13 @@ export default function Ativos() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Ativos</h1>
-          <p className="text-sm text-slate-500">Cadastro de equipamentos e instalações.</p>
+          <h1 className="text-xl font-semibold text-foreground">Ativos</h1>
+          <p className="text-sm text-muted-foreground">Cadastro de equipamentos e instalações.</p>
         </div>
         <Button onClick={openCreate}>Novo ativo</Button>
       </div>
 
-      {loading && <p className="text-sm text-slate-500">Carregando…</p>}
+      {loading && <p className="text-sm text-muted-foreground">Carregando…</p>}
 
       {!loading && assets.length === 0 && <EmptyState title="Nenhum ativo cadastrado" />}
 
@@ -181,12 +181,12 @@ export default function Ativos() {
             <Input label="Código" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} required />
             <Input label="Nome" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Setores</label>
-              {loadingSectors && <p className="text-sm text-slate-500">Carregando setores...</p>}
+              <label className="mb-1 block text-sm font-medium text-foreground">Setores</label>
+              {loadingSectors && <p className="text-sm text-muted-foreground">Carregando setores...</p>}
               {!loadingSectors && (
-                <div className="space-y-1 rounded border border-slate-300 p-2">
+                <div className="space-y-1 rounded-md border border-input p-2">
                   {sectors.map((sector) => (
-                    <label key={sector.id} className="flex items-center gap-2 text-sm text-slate-700">
+                    <label key={sector.id} className="flex items-center gap-2 text-sm text-foreground">
                       <input
                         type="checkbox"
                         checked={form.sectorIds.includes(sector.id)}
@@ -198,7 +198,7 @@ export default function Ativos() {
                 </div>
               )}
               {form.sectorIds.length === 0 && (
-                <p className="mt-1 text-xs text-red-600">Selecione ao menos um setor.</p>
+                <p className="mt-1 text-xs text-destructive">Selecione ao menos um setor.</p>
               )}
             </div>
             <Input

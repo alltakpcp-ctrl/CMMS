@@ -114,7 +114,7 @@ export function SubtaskPanel({ workOrder, readOnly = false }: { workOrder: WorkO
   return (
     <Card>
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-slate-900">Subtarefas</h2>
+        <h2 className="text-sm font-semibold text-foreground">Subtarefas</h2>
         {!readOnly && (
           <Button variant="secondary" onClick={() => setModal({ type: "abrir" })}>
             + Abrir subtarefa
@@ -122,10 +122,10 @@ export function SubtaskPanel({ workOrder, readOnly = false }: { workOrder: WorkO
         )}
       </div>
 
-      {loading && <p className="text-sm text-slate-500">Carregando…</p>}
+      {loading && <p className="text-sm text-muted-foreground">Carregando…</p>}
 
       {!loading && subtasks.length === 0 && (
-        <p className="text-sm text-slate-500">Nenhuma subtarefa registrada.</p>
+        <p className="text-sm text-muted-foreground">Nenhuma subtarefa registrada.</p>
       )}
 
       {!loading && subtasks.length > 0 && (
@@ -135,35 +135,35 @@ export function SubtaskPanel({ workOrder, readOnly = false }: { workOrder: WorkO
             return (
               <li
                 key={subtask.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 p-3"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3"
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-medium text-slate-900">{subtask.title}</p>
+                    <p className="text-sm font-medium text-foreground">{subtask.title}</p>
                     <Badge color={SUBTASK_STATUS_COLORS[subtask.status]}>
                       {SUBTASK_STATUS_LABELS[subtask.status]}
                     </Badge>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     Estimativa: {formatHours(subtask.estimatedHours)} · Responsável:{" "}
                     {userNameById.get(subtask.assignedToId) ?? "—"}
                   </p>
                   <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
-                    <dt className="text-slate-500">Início</dt>
-                    <dd className="text-slate-900">{formatDateTime(subtask.openedAt)}</dd>
-                    <dt className="text-slate-500">Fim</dt>
-                    <dd className="text-slate-900">{formatDateTime(subtask.closedAt)}</dd>
+                    <dt className="text-muted-foreground">Início</dt>
+                    <dd className="text-foreground">{formatDateTime(subtask.openedAt)}</dd>
+                    <dt className="text-muted-foreground">Fim</dt>
+                    <dd className="text-foreground">{formatDateTime(subtask.closedAt)}</dd>
                     {durationLabel && (
                       <>
-                        <dt className="text-slate-500">
+                        <dt className="text-muted-foreground">
                           {subtask.status === "ABERTA" ? "Em andamento" : "Duração"}
                         </dt>
-                        <dd className="text-slate-900">{durationLabel}</dd>
+                        <dd className="text-foreground">{durationLabel}</dd>
                       </>
                     )}
                   </dl>
                   {subtask.description && (
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{subtask.description}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{subtask.description}</p>
                   )}
                 </div>
 

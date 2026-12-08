@@ -62,12 +62,12 @@ export function IniciarForm({ workOrder, onSuccess, onClose }: ActionFormProps) 
           options={tecnicoOptions}
           placeholder="Buscar técnico…"
         />
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-muted-foreground">
           Manutentores envolvidos: {1 + assigneeIds.length} (1 responsável principal + {assigneeIds.length} de apoio)
         </p>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onClose}>

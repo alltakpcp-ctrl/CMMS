@@ -1,8 +1,12 @@
+import { Inbox } from "lucide-react";
+
+// Estado vazio do design system do CRM HOTEIS (EstadoVazio): borda tracejada, fundo apagado, ícone + título + motivo.
 export function EmptyState({ title, description }: { title: string; description?: string }) {
   return (
-    <div className="rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
-      <p className="text-base">{title}</p>
-      {description && <p className="mt-1 text-sm">{description}</p>}
+    <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed bg-muted/40 p-8 text-center">
+      <Inbox className="size-6 text-muted-foreground" aria-hidden />
+      <p className="text-sm font-medium text-foreground">{title}</p>
+      {description && <p className="max-w-prose text-sm text-muted-foreground">{description}</p>}
     </div>
   );
 }

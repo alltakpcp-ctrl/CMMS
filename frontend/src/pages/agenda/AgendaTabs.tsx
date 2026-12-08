@@ -7,7 +7,7 @@ const TABS = [
 
 export function AgendaTabs() {
   return (
-    <div className="flex gap-1 border-b border-slate-200">
+    <div className="flex gap-1 border-b border-border">
       {TABS.map((tab) => (
         <NavLink
           key={tab.to}
@@ -15,7 +15,7 @@ export function AgendaTabs() {
           end={tab.end}
           className={({ isActive }) =>
             `border-b-2 px-3 py-2 text-sm font-medium ${
-              isActive ? "border-slate-900 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-700"
+              isActive ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
             }`
           }
         >

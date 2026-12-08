@@ -93,13 +93,13 @@ export default function Setores() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Setores</h1>
-          <p className="text-sm text-slate-500">Cadastro de setores da planta.</p>
+          <h1 className="text-xl font-semibold text-foreground">Setores</h1>
+          <p className="text-sm text-muted-foreground">Cadastro de setores da planta.</p>
         </div>
         <Button onClick={openCreate}>Novo setor</Button>
       </div>
 
-      {loading && <p className="text-sm text-slate-500">Carregando…</p>}
+      {loading && <p className="text-sm text-muted-foreground">Carregando…</p>}
 
       {!loading && sectors.length === 0 && <EmptyState title="Nenhum setor cadastrado" />}
 

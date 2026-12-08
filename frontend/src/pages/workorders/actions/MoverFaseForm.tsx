@@ -56,12 +56,12 @@ export function MoverFaseForm({ workOrder, onSuccess, onClose }: ActionFormProps
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-muted-foreground">
         Mover a OS para outra fase manualmente. A mudança fica registrada no histórico.
       </p>
 
       {affectsIndicators && (
-        <p className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <p className="rounded-md border border-status-alerta/30 bg-status-alerta/10 px-3 py-2 text-sm text-status-alerta">
           Atenção: isso envolve um status encerrado/cancelado e afeta os indicadores (MTTR/MTBF/backlog).
         </p>
       )}
@@ -83,7 +83,7 @@ export function MoverFaseForm({ workOrder, onSuccess, onClose }: ActionFormProps
       </Select>
 
       {blockedByOpenSubtask && (
-        <p className="rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           Conclua ou cancele as subtarefas abertas antes de encerrar a OS.
         </p>
       )}
@@ -95,7 +95,7 @@ export function MoverFaseForm({ workOrder, onSuccess, onClose }: ActionFormProps
         required
       />
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onClose}>

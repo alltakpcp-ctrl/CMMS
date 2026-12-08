@@ -39,13 +39,13 @@ export default function FilaTriagem() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Fila de triagem e planejamento</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-xl font-semibold text-foreground">Fila de triagem e planejamento</h1>
+        <p className="text-sm text-muted-foreground">
           OS abertas, em triagem ou planejadas, ordenadas pela criticidade do ativo.
         </p>
       </div>
 
-      {loading && <p className="text-sm text-slate-500">Carregando…</p>}
+      {loading && <p className="text-sm text-muted-foreground">Carregando…</p>}
 
       {!loading && items.length === 0 && (
         <EmptyState title="Fila vazia" description="Não há OS pendentes de triagem ou planejamento." />
@@ -57,7 +57,7 @@ export default function FilaTriagem() {
           rowKey={(wo) => wo.id}
           onRowClick={(wo) => navigate(`/ordens/${wo.id}`)}
           columns={[
-            { header: "Número", cell: (wo) => <span className="font-medium text-slate-900">{wo.number}</span> },
+            { header: "Número", cell: (wo) => <span className="font-medium text-foreground">{wo.number}</span> },
             { header: "Ativo", cell: (wo) => `${wo.asset.name} (criticidade ${wo.asset.criticality})` },
             { header: "Tipo", cell: (wo) => TYPE_LABELS[wo.type] },
             {

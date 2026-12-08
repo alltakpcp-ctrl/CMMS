@@ -44,18 +44,18 @@ export default function AgendaProgramacao() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Agenda</h1>
-        <p className="text-sm text-slate-500">OS planejadas a programar e OS já programadas.</p>
+        <h1 className="text-xl font-semibold text-foreground">Agenda</h1>
+        <p className="text-sm text-muted-foreground">OS planejadas a programar e OS já programadas.</p>
       </div>
 
       <AgendaTabs />
 
       {loading ? (
-        <p className="text-sm text-slate-500">Carregando…</p>
+        <p className="text-sm text-muted-foreground">Carregando…</p>
       ) : (
         <div className="space-y-8">
           <Card>
-            <h2 className="mb-3 text-sm font-semibold text-slate-900">Planejadas — a programar</h2>
+            <h2 className="mb-3 text-sm font-semibold text-foreground">Planejadas — a programar</h2>
             {toSchedule.length === 0 ? (
               <EmptyState title="Nada a programar" description="Não há OS planejadas aguardando programação." />
             ) : (
@@ -64,7 +64,7 @@ export default function AgendaProgramacao() {
                 rowKey={(wo) => wo.id}
                 onRowClick={(wo) => navigate(`/ordens/${wo.id}`)}
                 columns={[
-                  { header: "Número", cell: (wo) => <span className="font-medium text-slate-900">{wo.number}</span> },
+                  { header: "Número", cell: (wo) => <span className="font-medium text-foreground">{wo.number}</span> },
                   { header: "Ativo", cell: (wo) => wo.asset.name },
                   { header: "Tipo", cell: (wo) => TYPE_LABELS[wo.type] },
                   {
@@ -77,7 +77,7 @@ export default function AgendaProgramacao() {
           </Card>
 
           <Card>
-            <h2 className="mb-3 text-sm font-semibold text-slate-900">Programadas</h2>
+            <h2 className="mb-3 text-sm font-semibold text-foreground">Programadas</h2>
             {scheduled.length === 0 ? (
               <EmptyState title="Nenhuma OS programada" />
             ) : (
@@ -86,7 +86,7 @@ export default function AgendaProgramacao() {
                 rowKey={(wo) => wo.id}
                 onRowClick={(wo) => navigate(`/ordens/${wo.id}`)}
                 columns={[
-                  { header: "Número", cell: (wo) => <span className="font-medium text-slate-900">{wo.number}</span> },
+                  { header: "Número", cell: (wo) => <span className="font-medium text-foreground">{wo.number}</span> },
                   { header: "Ativo", cell: (wo) => wo.asset.name },
                   { header: "Início", cell: (wo) => formatDateTime(wo.scheduledStart) },
                   { header: "Fim", cell: (wo) => formatDateTime(wo.scheduledEnd) },

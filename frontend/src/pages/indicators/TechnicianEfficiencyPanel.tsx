@@ -2,6 +2,7 @@ import { TechnicianEfficiency } from "../../api/indicators";
 import { TYPE_LABELS } from "../../domain/labels";
 import { Card } from "../../components/Card";
 import { EmptyState } from "../../components/EmptyState";
+import { barGradient } from "../../components/charts/gradients";
 import { formatHours, formatPercentage } from "../../lib/format";
 
 interface Props {
@@ -53,74 +54,75 @@ export function TechnicianEfficiencyPanel({ technicians }: Props) {
         return (
           <Card key={tech.technicianId}>
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-700 text-sm font-semibold text-white">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary/70 to-primary text-sm font-semibold text-primary-foreground shadow-sm">
                 {initials(tech.technicianName || "—")}
               </div>
-              <p className="truncate font-medium text-slate-900">{tech.technicianName || "—"}</p>
+              <p className="truncate font-medium text-foreground">{tech.technicianName || "—"}</p>
             </div>
 
             <div className="mt-4 space-y-1.5 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-slate-500">Encerradas</span>
-                <span className="tabular-nums font-medium text-slate-900">{tech.closedCount}</span>
+                <span className="text-muted-foreground">Encerradas</span>
+                <span className="tabular-nums font-medium text-foreground">{tech.closedCount}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500">Em andamento</span>
+                <span className="text-muted-foreground">Em andamento</span>
                 <span
                   className={`tabular-nums font-medium ${
-                    tech.inProgressCount > 0 ? "text-amber-700" : "text-slate-900"
+                    tech.inProgressCount > 0 ? "text-status-alerta" : "text-foreground"
                   }`}
                 >
                   {tech.inProgressCount}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500">MTTR</span>
-                <span className="tabular-nums font-medium text-slate-900">{formatHours(tech.mttrHours)}</span>
+                <span className="text-muted-foreground">MTTR</span>
+                <span className="tabular-nums font-medium text-foreground">{formatHours(tech.mttrHours)}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500">Aderência</span>
-                <span className="tabular-nums font-medium text-slate-900">
+                <span className="text-muted-foreground">Aderência</span>
+                <span className="tabular-nums font-medium text-foreground">
                   {formatPercentage(tech.adherencePercentage)}
                 </span>
               </div>
             </div>
 
             <div className="mt-4 space-y-1.5 text-sm">
-              <p className="mb-1 text-xs font-medium uppercase text-slate-500">Participação</p>
+              <p className="mb-1 text-xs font-medium uppercase text-muted-foreground">Participação</p>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500">Como principal</span>
-                <span className="tabular-nums font-medium text-slate-900">
+                <span className="text-muted-foreground">Como principal</span>
+                <span className="tabular-nums font-medium text-foreground">
                   {tech.asPrincipalCount} OS · {formatHours(tech.mttrAsPrincipalHours)}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500">Como apoio</span>
-                <span className="tabular-nums font-medium text-slate-900">
+                <span className="text-muted-foreground">Como apoio</span>
+                <span className="tabular-nums font-medium text-foreground">
                   {tech.asApoioCount} OS · {formatHours(tech.mttrAsApoioHours)}
                 </span>
               </div>
             </div>
 
             <div className="mt-4">
-              <p className="mb-1.5 text-xs font-medium uppercase text-slate-500">Mix de OS</p>
+              <p className="mb-1.5 text-xs font-medium uppercase text-muted-foreground">Mix de OS</p>
               {mixTotal > 0 ? (
                 <>
-                  <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-muted">
                     {tech.typeMix.map((item) => (
                       <div
                         key={item.type}
                         title={`${typeLabel(item.type)}: ${item.count}`}
-                        style={{ width: `${(item.count / mixTotal) * 100}%`, backgroundColor: typeColor(item.type) }}
+                        className="first:rounded-l-full last:rounded-r-full"
+                        style={{ width: `${(item.count / mixTotal) * 100}%`, background: barGradient(typeColor(item.type)) }}
                       />
                     ))}
                   </div>
-                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
+                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
                     {tech.typeMix.map((item) => (
                       <div key={item.type} className="flex items-center gap-1">
                         <span
-                          className="inline-block h-2 w-2 rounded-sm"
-                          style={{ backgroundColor: typeColor(item.type) }}
+                          className="inline-block h-2 w-2 rounded-full"
+                          style={{ background: barGradient(typeColor(item.type), "vertical") }}
                         />
                         <span>
                           {typeLabel(item.type)} ({item.count})
@@ -130,7 +132,7 @@ export function TechnicianEfficiencyPanel({ technicians }: Props) {
                   </div>
                 </>
               ) : (
-                <p className="text-xs text-slate-400">Sem OS no período</p>
+                <p className="text-xs text-muted-foreground">Sem OS no período</p>
               )}
             </div>
           </Card>

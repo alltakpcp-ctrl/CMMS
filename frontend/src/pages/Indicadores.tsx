@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { useAuth } from "../auth/AuthContext";
 import { useSectors } from "../hooks/useSectors";
 import * as indicatorsApi from "../api/indicators";
@@ -14,6 +13,7 @@ import {
 import { WorkOrderStatus } from "../domain/enums";
 import { STATUS_LABELS, TYPE_LABELS } from "../domain/labels";
 import { Card } from "../components/Card";
+import { GradientDonut } from "../components/charts/GradientDonut";
 import { Input } from "../components/Input";
 import { SearchableSelect } from "../components/SearchableSelect";
 import { EmptyState } from "../components/EmptyState";
@@ -175,8 +175,8 @@ export default function Indicadores() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Indicadores</h1>
-        <p className="text-sm text-slate-500">MTBF, MTTR, aderência à programação e backlog.</p>
+        <h1 className="text-xl font-semibold text-foreground">Indicadores</h1>
+        <p className="text-sm text-muted-foreground">MTBF, MTTR, aderência à programação e backlog.</p>
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
@@ -200,31 +200,31 @@ export default function Indicadores() {
         </div>
       </div>
 
-      {loading && <p className="text-sm text-slate-500">Carregando…</p>}
+      {loading && <p className="text-sm text-muted-foreground">Carregando…</p>}
 
       {!loading && overview && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="kpi-grid onda grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           <Card>
-            <p className="text-sm text-slate-500">MTTR (tempo médio de reparo)</p>
-            <p className="mt-1 text-3xl font-semibold text-slate-900">{formatHours(overview.mttrHours)}</p>
+            <p className="text-sm text-muted-foreground">MTTR (tempo médio de reparo)</p>
+            <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-foreground">{formatHours(overview.mttrHours)}</p>
           </Card>
           <Card>
-            <p className="text-sm text-slate-500">MTBF (tempo médio entre falhas)</p>
-            <p className="mt-1 text-3xl font-semibold text-slate-900">{formatHours(overview.mtbfHours)}</p>
+            <p className="text-sm text-muted-foreground">MTBF (tempo médio entre falhas)</p>
+            <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-foreground">{formatHours(overview.mtbfHours)}</p>
           </Card>
           <Card>
-            <p className="text-sm text-slate-500">Aderência à programação</p>
-            <p className="mt-1 text-3xl font-semibold text-slate-900">
+            <p className="text-sm text-muted-foreground">Aderência à programação</p>
+            <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-foreground">
               {formatPercentage(overview.adherencePercentage)}
             </p>
           </Card>
           <Card>
-            <p className="text-sm text-slate-500">Backlog total</p>
-            <p className="mt-1 text-3xl font-semibold text-slate-900">{overview.backlogTotal}</p>
+            <p className="text-sm text-muted-foreground">Backlog total</p>
+            <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-foreground">{overview.backlogTotal}</p>
             {showTrendArrow && trend && (
               <p
                 className={`mt-1 text-xs font-medium ${
-                  trend.deltaPercent! < 0 ? "text-green-700" : trend.deltaPercent! > 0 ? "text-red-700" : "text-slate-500"
+                  trend.deltaPercent! < 0 ? "text-status-ok" : trend.deltaPercent! > 0 ? "text-destructive" : "text-muted-foreground"
                 }`}
               >
                 {trend.deltaPercent! < 0 ? "▼" : trend.deltaPercent! > 0 ? "▲" : "—"}{" "}
@@ -233,8 +233,8 @@ export default function Indicadores() {
             )}
           </Card>
           <Card>
-            <p className="text-sm text-slate-500">OS encerradas no período</p>
-            <p className="mt-1 text-3xl font-semibold text-slate-900">{lifecycle?.throughput.total ?? "—"}</p>
+            <p className="text-sm text-muted-foreground">OS encerradas no período</p>
+            <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-foreground">{lifecycle?.throughput.total ?? "—"}</p>
           </Card>
         </div>
       )}
@@ -242,7 +242,7 @@ export default function Indicadores() {
       {!loading && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Card className="lg:col-span-2">
-            <h2 className="mb-3 text-sm font-semibold text-slate-900">Tempo médio por fase</h2>
+            <h2 className="mb-3 text-sm font-semibold text-foreground">Tempo médio por fase</h2>
             {phaseDurationItems.length > 0 ? (
               <PhaseDurationChart items={phaseDurationItems} barColor="#2a78d6" />
             ) : (
@@ -251,18 +251,18 @@ export default function Indicadores() {
           </Card>
 
           <Card>
-            <h2 className="mb-3 text-sm font-semibold text-slate-900">Gargalo em tempo real</h2>
+            <h2 className="mb-3 text-sm font-semibold text-foreground">Gargalo em tempo real</h2>
             {oldestOpenSorted.length > 0 ? (
               <div className="space-y-2">
                 {oldestOpenSorted.map((item) => (
                   <div
                     key={item.workOrderId}
-                    className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm"
+                    className="rounded-md border border-status-alerta/30 bg-status-alerta/10 px-3 py-2 text-sm"
                   >
-                    <p className="font-medium text-slate-900">{statusLabel(item.status)}</p>
+                    <p className="font-medium text-foreground">{statusLabel(item.status)}</p>
                     <div className="mt-0.5 flex items-center justify-between">
-                      <span className="text-xs text-slate-500">{item.workOrderId}</span>
-                      <span className="tabular-nums font-semibold text-slate-900">{formatHours(item.hours)}</span>
+                      <span className="text-xs text-muted-foreground">{item.workOrderId}</span>
+                      <span className="tabular-nums font-semibold text-foreground">{formatHours(item.hours)}</span>
                     </div>
                   </div>
                 ))}
@@ -277,50 +277,24 @@ export default function Indicadores() {
       {!loading && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Card>
-            <h2 className="mb-3 text-sm font-semibold text-slate-900">OS por status</h2>
+            <h2 className="mb-3 text-sm font-semibold text-foreground">OS por status</h2>
             {byStatusOrdered.length > 0 ? (
-              <div className="flex flex-col items-center gap-4 sm:flex-row">
-                <div style={{ width: "100%", maxWidth: 220, height: 220 }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={byStatusOrdered}
-                        dataKey="count"
-                        nameKey="status"
-                        innerRadius="55%"
-                        outerRadius="80%"
-                        paddingAngle={1}
-                      >
-                        {byStatusOrdered.map((entry) => (
-                          <Cell key={entry.status} fill={STATUS_DONUT_COLORS[entry.status] ?? FALLBACK_COLOR} />
-                        ))}
-                      </Pie>
-                      <Tooltip formatter={(value, name) => [value, statusLabel(String(name))]} />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
-                <div className="flex flex-1 flex-col gap-1.5 text-sm">
-                  {byStatusOrdered.map((entry) => (
-                    <div key={entry.status} className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm"
-                          style={{ backgroundColor: STATUS_DONUT_COLORS[entry.status] ?? FALLBACK_COLOR }}
-                        />
-                        <span className="text-slate-700">{statusLabel(entry.status)}</span>
-                      </div>
-                      <span className="tabular-nums font-medium text-slate-900">{entry.count}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <GradientDonut
+                centerLabel={byStatusOrdered.reduce((s, e) => s + e.count, 0) === 1 ? "OS" : "OS no total"}
+                data={byStatusOrdered.map((entry) => ({
+                  key: entry.status,
+                  label: statusLabel(entry.status),
+                  value: entry.count,
+                  color: STATUS_DONUT_COLORS[entry.status] ?? FALLBACK_COLOR,
+                }))}
+              />
             ) : (
               <EmptyState title="Sem OS no período/setor filtrado" />
             )}
           </Card>
 
           <Card>
-            <h2 className="mb-3 text-sm font-semibold text-slate-900">Mix por tipo</h2>
+            <h2 className="mb-3 text-sm font-semibold text-foreground">Mix por tipo</h2>
             {typeItems.length > 0 ? (
               <PhaseDurationChart items={typeItems} barColor="#eb6834" />
             ) : (
@@ -332,14 +306,14 @@ export default function Indicadores() {
 
       {!loading && (
         <div>
-          <h2 className="mb-3 text-sm font-semibold text-slate-900">Painel de Eficiência</h2>
+          <h2 className="mb-3 text-sm font-semibold text-foreground">Painel de Eficiência</h2>
           <TechnicianEfficiencyPanel technicians={technicians} />
         </div>
       )}
 
       {!loading && (
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-900">Backlog por setor e prioridade</h2>
+          <h2 className="mb-3 text-sm font-semibold text-foreground">Backlog por setor e prioridade</h2>
           {backlog && backlog.total > 0 ? (
             <BacklogChart groups={backlog.bySectorAndPriority} sectors={sectors} />
           ) : (
@@ -350,12 +324,12 @@ export default function Indicadores() {
 
       {!loading && (
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-900">Indicadores por ativo</h2>
+          <h2 className="mb-3 text-sm font-semibold text-foreground">Indicadores por ativo</h2>
           {sortedAssets.length === 0 ? (
             <EmptyState title="Sem dados" />
           ) : (
             <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase text-slate-500">
+              <thead className="text-xs uppercase text-muted-foreground">
                 <tr>
                   <th className="cursor-pointer select-none pb-2" onClick={() => toggleSort("name")}>
                     Ativo {sortKey === "name" && (sortDesc ? "▼" : "▲")}
@@ -369,15 +343,15 @@ export default function Indicadores() {
                   <th className="pb-2">Criticidade</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {sortedAssets.map((asset) => (
-                  <tr key={asset.assetId} className={asset.criticality >= 4 ? "bg-red-50" : ""}>
-                    <td className="py-2 font-medium text-slate-900">
+                  <tr key={asset.assetId} className={asset.criticality >= 4 ? "bg-destructive/10" : ""}>
+                    <td className="py-2 font-medium text-foreground">
                       {asset.code} — {asset.name}
                     </td>
-                    <td className="py-2 tabular-nums text-slate-700">{formatHours(asset.mtbfHours)}</td>
-                    <td className="py-2 tabular-nums text-slate-700">{formatHours(asset.mttrHours)}</td>
-                    <td className="py-2 tabular-nums text-slate-700">{asset.criticality}</td>
+                    <td className="py-2 tabular-nums text-foreground">{formatHours(asset.mtbfHours)}</td>
+                    <td className="py-2 tabular-nums text-foreground">{formatHours(asset.mttrHours)}</td>
+                    <td className="py-2 tabular-nums text-foreground">{asset.criticality}</td>
                   </tr>
                 ))}
               </tbody>

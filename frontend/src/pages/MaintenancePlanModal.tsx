@@ -213,7 +213,7 @@ export function MaintenancePlanModal({ planId, onClose, onSaved }: MaintenancePl
   return (
     <Modal title={planId ? "Editar plano de manutenção" : "Novo plano de manutenção"} onClose={onClose}>
       {loadingPlan ? (
-        <p className="text-sm text-slate-500">Carregando…</p>
+        <p className="text-sm text-muted-foreground">Carregando…</p>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <SearchableSelect
@@ -295,8 +295,8 @@ export function MaintenancePlanModal({ planId, onClose, onSaved }: MaintenancePl
           />
 
           {!planId && (
-            <div className="space-y-4 rounded border border-slate-200 p-3">
-              <p className="text-sm font-medium text-slate-700">
+            <div className="space-y-4 rounded-md border border-border p-3">
+              <p className="text-sm font-medium text-foreground">
                 Agendamento da 1ª OS (gerada junto com o plano, já programada)
               </p>
               <Input
@@ -324,7 +324,7 @@ export function MaintenancePlanModal({ planId, onClose, onSaved }: MaintenancePl
           )}
 
           <div>
-            <p className="mb-2 text-sm font-medium text-slate-700">Ações do checklist (opcionais)</p>
+            <p className="mb-2 text-sm font-medium text-foreground">Ações do checklist (opcionais)</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Input
                 label="Ação 01"
@@ -366,7 +366,7 @@ export function MaintenancePlanModal({ planId, onClose, onSaved }: MaintenancePl
           </div>
 
           {planId && (
-            <label className="flex items-center gap-2 text-sm text-slate-700">
+            <label className="flex items-center gap-2 text-sm text-foreground">
               <input
                 type="checkbox"
                 checked={form.active}

@@ -10,6 +10,9 @@ export const workOrderInclude = {
   targetSector: true,
   requester: { select: publicUserSelect },
   assignedTo: { select: publicUserSelect },
+  // Autor da exclusão lógica (§5.2) — sem isto o aviso de OS excluída em
+  // DetalheOS mostrava "—" no lugar de quem excluiu.
+  excludedBy: { select: publicUserSelect },
   assignees: { include: { user: { select: { id: true, name: true } } } },
   maintenancePlan: { select: { id: true, periodicity: true, active: true } },
   executions: {

@@ -108,8 +108,8 @@ export default function ListaOS() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Ordens de serviço</h1>
-        <p className="text-sm text-slate-500">Todas as OS visíveis para o seu perfil.</p>
+        <h1 className="text-xl font-semibold text-foreground">Ordens de serviço</h1>
+        <p className="text-sm text-muted-foreground">Todas as OS visíveis para o seu perfil.</p>
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
@@ -182,7 +182,7 @@ export default function ListaOS() {
         </Button>
       </div>
 
-      {loading && <p className="text-sm text-slate-500">Carregando…</p>}
+      {loading && <p className="text-sm text-muted-foreground">Carregando…</p>}
 
       {!loading && items.length === 0 && (
         <EmptyState title="Nenhuma OS encontrada" description="Ajuste os filtros ou abra uma nova solicitação." />
@@ -194,7 +194,7 @@ export default function ListaOS() {
           rowKey={(wo) => wo.id}
           onRowClick={(wo) => navigate(`/ordens/${wo.id}`)}
           columns={[
-            { header: "Número", cell: (wo) => <span className="font-medium text-slate-900">{wo.number}</span> },
+            { header: "Número", cell: (wo) => <span className="font-medium text-foreground">{wo.number}</span> },
             { header: "Título", cell: (wo) => wo.title },
             { header: "Ativo", cell: (wo) => wo.asset.name },
             { header: "Tipo", cell: (wo) => TYPE_LABELS[wo.type] },

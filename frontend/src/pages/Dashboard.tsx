@@ -12,6 +12,15 @@ import { Button } from "../components/Button";
 import { getErrorMessage } from "../lib/errors";
 import { useToast } from "../components/ToastProvider";
 import { formatDate } from "../lib/format";
+import { barGradient } from "../components/charts/gradients";
+
+// Cores por tipo de OS — as mesmas do painel de técnicos (TechnicianEfficiencyPanel), cor segue a entidade.
+const TYPE_CHART_COLORS: Record<string, string> = {
+  CORRETIVA: "#eb6834",
+  PREVENTIVA: "#1baf7a",
+  PREDITIVA: "#2a78d6",
+  MELHORIA: "#7c5cbf",
+};
 
 const SHEETS_PER_REAM = 500;
 
@@ -74,10 +83,10 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">
+        <h1 className="text-xl font-semibold text-foreground">
           Olá, {user?.name?.split(" ")[0]}
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-muted-foreground">
           {user?.role === Role.OPERADOR && "Acompanhe suas solicitações de manutenção."}
           {user?.role === Role.TECNICO && "Suas ordens de serviço atribuídas, por status."}
           {user?.role === Role.SUPERVISOR && "Visão geral de todas as ordens de serviço."}
@@ -112,67 +121,91 @@ export default function Dashboard() {
 
       {overview && (
         <div className="space-y-3">
-          <h2 className="text-sm font-semibold text-slate-700">Overview do sistema</h2>
+          <h2 className="text-sm font-semibold text-foreground">Overview do sistema</h2>
 
-          <Card className="border-green-200 bg-green-50">
+          <Card className="destaque-gradiente border-status-ok/30">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <p className="text-sm text-green-700">Papel economizado desde {formatDate(overview.firstWorkOrderAt)}</p>
-                <p className="mt-1 text-3xl font-semibold text-green-800">
+                <p className="text-sm text-status-ok">Papel economizado desde {formatDate(overview.firstWorkOrderAt)}</p>
+                <p className="mt-1 text-3xl font-semibold text-status-ok">
                   {overview.totalWorkOrders.toLocaleString("pt-BR")} folhas
                 </p>
               </div>
               {overview.totalWorkOrders >= SHEETS_PER_REAM && (
-                <p className="text-sm text-green-700">
+                <p className="text-sm text-status-ok">
                   ≈ {Math.floor(overview.totalWorkOrders / SHEETS_PER_REAM).toLocaleString("pt-BR")}{" "}
                   {Math.floor(overview.totalWorkOrders / SHEETS_PER_REAM) === 1 ? "resma" : "resmas"} de papel
                 </p>
               )}
             </div>
-            <p className="mt-1 text-xs text-green-700">
+            <p className="mt-1 text-xs text-status-ok">
               Cada OS aberta no sistema substitui uma folha que antes seria impressa ou preenchida à mão.
             </p>
           </Card>
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="kpi-grid onda grid grid-cols-2 gap-4 sm:grid-cols-4">
             <Card>
-              <p className="text-2xl font-semibold text-slate-900">{overview.totalWorkOrders}</p>
-              <p className="text-sm text-slate-500">OS desde o início</p>
+              <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">{overview.totalWorkOrders}</p>
+              <p className="text-sm text-muted-foreground">OS desde o início</p>
               {overview.daysSinceFirst !== null && (
-                <p className="text-xs text-slate-400">{overview.daysSinceFirst} dias de operação</p>
+                <p className="text-xs text-muted-foreground">{overview.daysSinceFirst} dias de operação</p>
               )}
             </Card>
             <Card>
-              <p className="text-2xl font-semibold text-slate-900">{overview.closedWorkOrders}</p>
-              <p className="text-sm text-slate-500">OS encerradas</p>
+              <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">{overview.closedWorkOrders}</p>
+              <p className="text-sm text-muted-foreground">OS encerradas</p>
               {overview.totalWorkOrders > 0 && (
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-muted-foreground">
                   {((overview.closedWorkOrders / overview.totalWorkOrders) * 100).toFixed(0)}% do total
                 </p>
               )}
             </Card>
             <Card>
-              <p className="text-2xl font-semibold text-slate-900">{overview.backlogTotal}</p>
-              <p className="text-sm text-slate-500">Backlog atual</p>
+              <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">{overview.backlogTotal}</p>
+              <p className="text-sm text-muted-foreground">Backlog atual</p>
             </Card>
             <Card>
-              <p className="text-2xl font-semibold text-slate-900">
+              <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">
                 {overview.daysSinceFirst ? (overview.totalWorkOrders / overview.daysSinceFirst).toFixed(1) : "—"}
               </p>
-              <p className="text-sm text-slate-500">OS abertas por dia (média)</p>
+              <p className="text-sm text-muted-foreground">OS abertas por dia (média)</p>
             </Card>
           </div>
 
           {overview.byType.length > 0 && (
             <Card>
-              <p className="text-sm text-slate-500">OS por tipo, desde o início</p>
-              <div className="mt-2 flex flex-wrap gap-4">
+              <p className="text-sm text-muted-foreground">OS por tipo, desde o início</p>
+              {(() => {
+                const totalTipos = overview.byType.reduce((sum, e) => sum + e.count, 0);
+                return totalTipos > 0 ? (
+                  <div className="mt-3 flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-muted">
+                    {overview.byType.map((entry) => (
+                      <div
+                        key={entry.type}
+                        title={`${TYPE_LABELS[entry.type as keyof typeof TYPE_LABELS] ?? entry.type}: ${entry.count}`}
+                        className="first:rounded-l-full last:rounded-r-full"
+                        style={{
+                          width: `${(entry.count / totalTipos) * 100}%`,
+                          background: barGradient(TYPE_CHART_COLORS[entry.type] ?? "#c3c2b7"),
+                        }}
+                      />
+                    ))}
+                  </div>
+                ) : null;
+              })()}
+              <div className="mt-3 flex flex-wrap gap-6">
                 {overview.byType.map((entry) => (
-                  <div key={entry.type}>
-                    <p className="text-lg font-semibold text-slate-900">{entry.count}</p>
-                    <p className="text-xs text-slate-500">
+                  <div key={entry.type} className="flex items-start gap-2">
+                    <span
+                      className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ background: barGradient(TYPE_CHART_COLORS[entry.type] ?? "#c3c2b7", "vertical") }}
+                    />
+                    <div>
+                    <p className="text-lg font-semibold tabular-nums text-foreground">{entry.count}</p>
+                    <p className="text-xs text-muted-foreground">
                       {TYPE_LABELS[entry.type as keyof typeof TYPE_LABELS] ?? entry.type}
                     </p>
+                  </div>
                   </div>
                 ))}
               </div>
@@ -183,24 +216,24 @@ export default function Dashboard() {
 
       {lowStockCount > 0 && (
         <Link to="/estoque" className="block">
-          <Card className="border-red-200 bg-red-50 hover:bg-red-100 transition-colors">
-            <p className="text-2xl font-semibold text-red-700">{lowStockCount}</p>
-            <p className="text-sm text-red-600">
+          <Card className="border-destructive/30 bg-destructive/10 hover:bg-destructive/15 transition-colors">
+            <p className="text-2xl font-semibold text-destructive">{lowStockCount}</p>
+            <p className="text-sm text-destructive">
               {lowStockCount === 1 ? "peça em reposição" : "peças em reposição"}
             </p>
           </Card>
         </Link>
       )}
 
-      {loading && <p className="text-sm text-slate-500">Carregando indicadores…</p>}
+      {loading && <p className="text-sm text-muted-foreground">Carregando indicadores…</p>}
 
       {!loading && counts && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="kpi-grid onda grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {STATUS_ORDER.map((status) => (
             <Link key={status} to={`/ordens?status=${status}`}>
               <Card>
-                <p className="text-2xl font-semibold text-slate-900">{counts[status] ?? 0}</p>
-                <p className="text-sm text-slate-500">{STATUS_LABELS[status]}</p>
+                <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">{counts[status] ?? 0}</p>
+                <p className="text-sm text-muted-foreground">{STATUS_LABELS[status]}</p>
               </Card>
             </Link>
           ))}

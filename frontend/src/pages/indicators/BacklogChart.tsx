@@ -1,3 +1,4 @@
+import { barGlow, barGradient } from "../../components/charts/gradients";
 import { Priority } from "../../domain/enums";
 import { PRIORITY_LABELS } from "../../domain/labels";
 import { BacklogGroup } from "../../api/indicators";
@@ -29,7 +30,7 @@ export function BacklogChart({ groups, sectors }: Props) {
   ];
 
   if (sectorsPresent.length === 0) {
-    return <p className="text-sm text-slate-500">Sem dados de backlog para exibir.</p>;
+    return <p className="text-sm text-muted-foreground">Sem dados de backlog para exibir.</p>;
   }
 
   const maxCount = Math.max(1, ...groups.map((g) => g.count));
@@ -55,12 +56,12 @@ export function BacklogChart({ groups, sectors }: Props) {
   return (
     <div>
       {/* legenda */}
-      <div className="mb-4 flex flex-wrap gap-3 text-xs text-slate-600">
+      <div className="mb-4 flex flex-wrap gap-3 text-xs text-muted-foreground">
         {seriesKeys.map((key) => (
           <div key={key ?? "none"} className="flex items-center gap-1.5">
             <span
-              className="inline-block h-2.5 w-2.5 rounded-sm"
-              style={{ backgroundColor: key ? PRIORITY_COLOR[key] : NO_PRIORITY_COLOR }}
+              className="inline-block h-2.5 w-2.5 rounded-full"
+              style={{ background: barGradient(key ? PRIORITY_COLOR[key] : NO_PRIORITY_COLOR, "vertical") }}
             />
             {key ? PRIORITY_LABELS[key] : "Sem prioridade"}
           </div>
@@ -68,7 +69,16 @@ export function BacklogChart({ groups, sectors }: Props) {
       </div>
 
       {/* gráfico */}
-      <div className="flex items-end gap-8 border-b border-slate-200 pb-1" style={{ height: 180 }}>
+      <div
+        className="flex items-end gap-8 border-b border-border pb-1"
+        style={{
+          height: 200,
+          // linhas de grade tracejadas a cada 25%
+          backgroundImage:
+            "repeating-linear-gradient(to top, hsl(var(--border)) 0 1px, transparent 1px 25%)",
+          backgroundSize: "100% 100%",
+        }}
+      >
         {sectorsPresent.map((sectorId) => (
           <div key={sectorId} className="flex h-full flex-1 flex-col justify-end">
             <div className="flex h-full items-end justify-center gap-1">
@@ -77,13 +87,14 @@ export function BacklogChart({ groups, sectors }: Props) {
                 const heightPct = (count / maxCount) * 100;
                 return (
                   <div key={priority ?? "none"} className="flex flex-col items-center justify-end" style={{ height: "100%" }}>
-                    {count > 0 && <span className="mb-1 text-xs text-slate-500">{count}</span>}
+                    {count > 0 && <span className="mb-1 text-xs font-medium tabular-nums text-foreground">{count}</span>}
                     <div
                       title={`${priority ? PRIORITY_LABELS[priority] : "Sem prioridade"}: ${count}`}
-                      className="w-4 rounded-t"
+                      className="w-5 rounded-t-md transition-[height] duration-700 ease-out"
                       style={{
                         height: `${Math.max(count > 0 ? 4 : 0, heightPct)}%`,
-                        backgroundColor: priority ? PRIORITY_COLOR[priority] : NO_PRIORITY_COLOR,
+                        background: barGradient(priority ? PRIORITY_COLOR[priority] : NO_PRIORITY_COLOR, "vertical"),
+                        boxShadow: count > 0 ? barGlow(priority ? PRIORITY_COLOR[priority] : NO_PRIORITY_COLOR) : undefined,
                       }}
                     />
                   </div>
@@ -95,7 +106,7 @@ export function BacklogChart({ groups, sectors }: Props) {
       </div>
       <div className="mt-2 flex gap-8">
         {sectorsPresent.map((sectorId) => (
-          <p key={sectorId} className="flex-1 text-center text-xs font-medium text-slate-700">
+          <p key={sectorId} className="flex-1 text-center text-xs font-medium text-foreground">
             {labelFor(sectorId)}
           </p>
         ))}

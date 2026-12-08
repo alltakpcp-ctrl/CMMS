@@ -29,9 +29,9 @@ export function CalendarSidebarFilters({
   return (
     <Card className="w-full shrink-0 space-y-5 sm:w-56">
       <div>
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Ativos</h3>
+        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ativos</h3>
         {assets.length === 0 ? (
-          <p className="text-sm text-slate-400">Nenhum plano cadastrado.</p>
+          <p className="text-sm text-muted-foreground">Nenhum plano cadastrado.</p>
         ) : (
           <div className="space-y-1.5">
             {assets.map((asset) => (
@@ -47,7 +47,7 @@ export function CalendarSidebarFilters({
       </div>
 
       <div>
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Prioridade</h3>
+        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Prioridade</h3>
         <div className="space-y-1.5">
           {Object.values(Priority).map((priority) => (
             <Checkbox

@@ -58,6 +58,24 @@ Além do ciclo de OS, o sistema também cobre:
 | HTTP client (front) | fetch nativo (wrappers em `frontend/src/api/*`) |
 | Datas | `Date` nativo — **dayjs foi removido do projeto por completo**, não há mais nenhuma dependência dele no `frontend/package.json` |
 
+### Design system do frontend (08/12/2026)
+- **Mesmo design system do CRM HOTEIS** (`../CRM HOTEIS/src/app/globals.css`): shadcn "default" base slate,
+  raio 0,5rem, fontes "Inter var"/"SF Pro Display"/sistema, tema claro (padrão) e escuro (marinho Alltak),
+  tokens de status (`status-ok/alerta/critico/info/sem-dado`). Tokens em `frontend/src/index.css` como triplets
+  HSL, ligados às cores do Tailwind 3 em `frontend/tailwind.config.js` (`darkMode: "class"`).
+- Nas telas, usar **tokens** (`bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`,
+  `bg-primary`, `text-destructive`, `text-status-ok`…), nunca `slate-*`/`gray-*`/`red-*` crus — senão quebra no
+  tema escuro. Exceções conscientes: a tela de login (kiosk sobre foto) e as cores categóricas de `Badge`/
+  `DISCIPLINA_COLORS`/gráficos (paleta `.viz-root` do CRM, já com variante `dark:`).
+- Tema: `frontend/src/lib/theme.ts` (`useTema`, chave `cmms-tema` no localStorage) + script em `index.html`
+  contra o piscar; troca no menu do perfil (`AppLayout.tsx#MenuPerfil`). Ícones: `lucide-react`.
+- **Gráficos sempre em degradê** (pedido do usuário, 08/12/2026): toda cor de série passa por
+  `frontend/src/components/charts/gradients.ts` (`barGradient`, `barGlow`, `gradientStops` — topo claro → cor →
+  base mais escura, como `--rede-*-topo/-base` do CRM). Roscas usam `components/charts/GradientDonut.tsx` (cantos
+  arredondados, total no centro, legenda com barra de participação). A cor continua fixa por entidade (status,
+  tipo, prioridade) — o degradê só dá profundidade. Grades de números usam `kpi-grid onda` (faixa azul→dourado no
+  topo, fundo em degradê, onda no hover — CSS em `index.css`).
+
 ### Decisões de arquitetura vigentes (NÃO reabrir sem necessidade real)
 - **Enums = String + validação em TypeScript/zod.** Mesmo agora em Postgres,
   o schema Prisma **não** usa enums nativos do banco — decisão deliberada
@@ -248,7 +266,7 @@ Além do ciclo de OS, o sistema também cobre:
     │   │   │   NovaSolicitacao.tsx
     │   │   ├── agenda/          # calendário de preventivas + programação (ver §6.1)
     │   │   ├── cadastros/       # Ativos.tsx, Setores.tsx, Usuarios.tsx (SUPERVISOR-only)
-    │   │   ├── estoque/         # Estoque.tsx (aba "Dashboard" = EstoqueDashboard.tsx)
+    │   │   ├── estoque/         # Estoque.tsx (aba "Dashboard" = EstoqueDashboard.tsx; aba "Indicações" = Indicacoes.tsx)
     │   │   ├── indicators/      # BacklogChart, PhaseDurationChart, TechnicianEfficiencyPanel
     │   │   ├── pedidos/         # MontarPedido, RevisaoPedidos, Compras
     │   │   └── workorders/      # DetalheOS.tsx + actions/ (um form por transição) + subtasks/
@@ -294,8 +312,10 @@ específicas via middleware dedicado (não via `authorize(role)`):
 | Agenda de preventivas: criar plano (gera 1ª OS) / gerar novo ciclo | ❌ | ❌ | ✅ |
 | Editar/desativar plano de preventiva existente | ❌ | ❌ | ✅ |
 | Excluir plano de preventiva (`DELETE` físico se zero OS vinculada — raro; senão exclusão lógica via `POST /:id/excluir`, mata junto toda OS não-ENCERRADA do plano — §5.2) | ❌ | ❌ | ✅ |
-| (4) Executar e registrar reparo | ❌ | ✅ (o assignedTo/apoio) | ✅ (isento da checagem de assignedTo) |
-| (5) Encerramento técnico | ❌ | ✅ | ✅ |
+| (4) Iniciar execução (`PROGRAMADA → EM_EXECUCAO`) | ❌ | ✅ (o assignedTo/apoio) | ❌ (máquina de estados só aceita TECNICO) |
+| (4) Registrar reparo durante a execução | ❌ | ✅ (o assignedTo/apoio) | ✅ (isento da checagem de assignedTo) |
+| (5) Encerramento técnico | ❌ | ✅ (o assignedTo/apoio) | ❌ (máquina de estados só aceita TECNICO) |
+| Indicar peça/ferramenta para compra (aba "Indicações" de `/estoque`) | ❌ | ✅ | ✅ |
 | (5) Validar e dar baixa na OS / reprovar validação | ❌ | ❌ | ✅ |
 | Cancelar OS (qualquer status ≠ ENCERRADA, nota obrigatória) | ❌ | ❌ | ✅ |
 | Excluir OS (qualquer status ≠ `ENCERRADA`, motivo obrigatório — §5.2, ajuste 2026-09-17) | ❌ | ❌ | ✅ |
@@ -505,6 +525,9 @@ ver §2), `reason`?, `statusSnapshot`?, `orderRef`?, `createdAt`. Índices em
 `(partId, createdAt)` e `withdrawalRequestId`.
 
 ### PartRequest (indicação de peça/ferramenta — início do fluxo de compras)
+Criada pela aba "Indicações" de `/estoque` (`pages/estoque/Indicacoes.tsx`, TECNICO/SUPERVISOR) — única tela que
+chama `POST /part-requests`; ficou sem UI entre o commit 594b110 (unificação de Peças no Estoque) e 08/12/2026, o que
+deixava o "Montar Pedido" sempre vazio.
 `id`, `itemType` (PECA | FERRAMENTA), `partId`? (→ Part, se já cadastrada),
 `description`, `quantity`, `notes`?, `status` (PENDENTE | INCLUIDA |
 REJEITADA | DEVOLVIDA | ATENDIDA), `osId`? (→ WorkOrder, indicação feita a

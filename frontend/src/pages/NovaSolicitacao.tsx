@@ -67,21 +67,21 @@ export default function NovaSolicitacao() {
   return (
     <div className="max-w-xl space-y-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Nova solicitação</h1>
-        <p className="text-sm text-slate-500">Abra uma solicitação de manutenção (Etapa 1).</p>
+        <h1 className="text-xl font-semibold text-foreground">Nova solicitação</h1>
+        <p className="text-sm text-muted-foreground">Abra uma solicitação de manutenção (Etapa 1).</p>
       </div>
 
       {createdNumber && (
-        <Card className="border-green-200 bg-green-50">
-          <p className="text-sm text-green-800">
+        <Card className="border-status-ok/30 bg-status-ok/10">
+          <p className="text-sm text-status-ok">
             Solicitação criada com o número <span className="font-semibold">{createdNumber}</span>.
           </p>
         </Card>
       )}
 
       {isOperadorSemSetor && (
-        <Card className="border-amber-200 bg-amber-50">
-          <p className="text-sm text-amber-800">
+        <Card className="border-status-alerta/30 bg-status-alerta/10">
+          <p className="text-sm text-status-alerta">
             Seu usuário não tem um setor atrelado. Fale com o supervisor para configurar seu setor antes de abrir
             solicitações.
           </p>

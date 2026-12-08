@@ -13,7 +13,9 @@ import { ActionFormProps } from "./types";
 export function TriagemForm({ workOrder, onSuccess, onClose }: ActionFormProps) {
   const { token } = useAuth();
   const { sectors, loading: loadingSectors } = useSectors(token);
-  const [priority, setPriority] = useState<Priority>(Priority.MEDIA);
+  // Começa na prioridade que o solicitante escolheu — antes começava sempre em
+  // MEDIA e a triagem rebaixava (ex.: URGENTE → MEDIA) sem ninguém mexer.
+  const [priority, setPriority] = useState<Priority>(workOrder.priority ?? Priority.MEDIA);
   const [targetSectorId, setTargetSectorId] = useState(workOrder.asset.sectorId);
   const [periodicity, setPeriodicity] = useState<MaintenancePeriodicity | "">(
     workOrder.maintenancePlan?.periodicity ?? ""
@@ -77,7 +79,7 @@ export function TriagemForm({ workOrder, onSuccess, onClose }: ActionFormProps) 
         </Select>
       )}
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onClose}>

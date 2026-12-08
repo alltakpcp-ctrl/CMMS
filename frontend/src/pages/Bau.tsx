@@ -48,13 +48,13 @@ export default function Bau() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Baú</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-xl font-semibold text-foreground">Baú</h1>
+        <p className="text-sm text-muted-foreground">
           OS canceladas e excluídas — nada aqui foi apagado do banco, só saiu das telas ativas e dos indicadores.
         </p>
       </div>
 
-      {loading && <p className="text-sm text-slate-500">Carregando…</p>}
+      {loading && <p className="text-sm text-muted-foreground">Carregando…</p>}
 
       {!loading && items.length === 0 && (
         <EmptyState title="Nada no Baú" description="Nenhuma OS cancelada ou excluída até agora." />
@@ -66,7 +66,7 @@ export default function Bau() {
           rowKey={(wo) => wo.id}
           onRowClick={(wo) => navigate(`/ordens/${wo.id}`)}
           columns={[
-            { header: "Número", cell: (wo) => <span className="font-medium text-slate-900">{wo.number}</span> },
+            { header: "Número", cell: (wo) => <span className="font-medium text-foreground">{wo.number}</span> },
             { header: "Título", cell: (wo) => wo.title },
             { header: "Ativo", cell: (wo) => wo.asset.name },
             { header: "Tipo", cell: (wo) => TYPE_LABELS[wo.type] },

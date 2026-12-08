@@ -102,16 +102,16 @@ export default function MontarPedido() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Montar Pedido</h1>
-        <p className="text-sm text-slate-500">Selecione as peças e quantidades para o pedido de compra.</p>
+        <h1 className="text-xl font-semibold text-foreground">Montar Pedido</h1>
+        <p className="text-sm text-muted-foreground">Selecione as peças e quantidades para o pedido de compra.</p>
       </div>
 
-      {loading && <p className="text-sm text-slate-500">Carregando…</p>}
+      {loading && <p className="text-sm text-muted-foreground">Carregando…</p>}
 
       {!loading && (
         <div className="space-y-3">
           {rows.map((row, index) => (
-            <div key={row.key} className="space-y-2 rounded border border-slate-200 p-3">
+            <div key={row.key} className="space-y-2 rounded-md border border-border p-3">
               <div className="flex items-end gap-2">
                 <div className="flex-1">
                   <SearchableSelect

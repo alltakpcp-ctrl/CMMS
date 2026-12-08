@@ -23,6 +23,7 @@ import { Badge } from "../../components/Badge";
 import { Checkbox } from "../../components/Checkbox";
 import { useToast } from "../../components/ToastProvider";
 import { getErrorMessage } from "../../lib/errors";
+import { Indicacoes } from "./Indicacoes";
 import { formatDateTime } from "../../lib/format";
 import { EstoqueDashboard } from "./EstoqueDashboard";
 
@@ -60,7 +61,7 @@ export default function Estoque() {
   const { showError, showSuccess } = useToast();
   const podeMovimentar = user?.role === Role.SUPERVISOR || user?.canManageStock === true;
 
-  const [tab, setTab] = useState<"dashboard" | "movimentacao" | "extrato" | "aprovacoes">("dashboard");
+  const [tab, setTab] = useState<"dashboard" | "movimentacao" | "extrato" | "aprovacoes" | "indicacoes">("dashboard");
   const [onlyLowStock, setOnlyLowStock] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -305,15 +306,15 @@ export default function Estoque() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Estoque</h1>
-        <p className="text-sm text-slate-500">Controle de estoque e movimentações.</p>
+        <h1 className="text-xl font-semibold text-foreground">Estoque</h1>
+        <p className="text-sm text-muted-foreground">Controle de estoque e movimentações.</p>
       </div>
 
-      <div className="flex gap-1 border-b border-slate-200">
+      <div className="flex gap-1 border-b border-border">
         <button
           onClick={() => setTab("dashboard")}
           className={`px-4 py-2 text-sm font-medium ${
-            tab === "dashboard" ? "border-b-2 border-slate-900 text-slate-900" : "text-slate-500 hover:text-slate-700"
+            tab === "dashboard" ? "border-b-2 border-primary text-foreground" : "text-muted-foreground hover:text-foreground"
           }`}
         >
           Dashboard
@@ -321,7 +322,7 @@ export default function Estoque() {
         <button
           onClick={() => setTab("movimentacao")}
           className={`px-4 py-2 text-sm font-medium ${
-            tab === "movimentacao" ? "border-b-2 border-slate-900 text-slate-900" : "text-slate-500 hover:text-slate-700"
+            tab === "movimentacao" ? "border-b-2 border-primary text-foreground" : "text-muted-foreground hover:text-foreground"
           }`}
         >
           Movimentação
@@ -329,16 +330,24 @@ export default function Estoque() {
         <button
           onClick={() => setTab("extrato")}
           className={`px-4 py-2 text-sm font-medium ${
-            tab === "extrato" ? "border-b-2 border-slate-900 text-slate-900" : "text-slate-500 hover:text-slate-700"
+            tab === "extrato" ? "border-b-2 border-primary text-foreground" : "text-muted-foreground hover:text-foreground"
           }`}
         >
           Extrato
+        </button>
+        <button
+          onClick={() => setTab("indicacoes")}
+          className={`px-4 py-2 text-sm font-medium ${
+            tab === "indicacoes" ? "border-b-2 border-primary text-foreground" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          Indicações
         </button>
         {podeMovimentar && (
           <button
             onClick={() => setTab("aprovacoes")}
             className={`px-4 py-2 text-sm font-medium ${
-              tab === "aprovacoes" ? "border-b-2 border-slate-900 text-slate-900" : "text-slate-500 hover:text-slate-700"
+              tab === "aprovacoes" ? "border-b-2 border-primary text-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             Aprovações de baixa
@@ -347,6 +356,8 @@ export default function Estoque() {
       </div>
 
       {tab === "dashboard" && <EstoqueDashboard />}
+
+      {tab === "indicacoes" && <Indicacoes />}
 
       {tab === "movimentacao" && (
         <div className="space-y-4">
@@ -380,7 +391,7 @@ export default function Estoque() {
             />
           </div>
 
-          {loading && <p className="text-sm text-slate-500">Carregando…</p>}
+          {loading && <p className="text-sm text-muted-foreground">Carregando…</p>}
 
           {!loading && visibleParts.length === 0 && <EmptyState title="Nenhuma peça cadastrada" />}
 
@@ -420,7 +431,7 @@ export default function Estoque() {
 
           {!selectedPartId && <EmptyState title="Selecione uma peça para ver o extrato" />}
 
-          {selectedPartId && loadingLedger && <p className="text-sm text-slate-500">Carregando…</p>}
+          {selectedPartId && loadingLedger && <p className="text-sm text-muted-foreground">Carregando…</p>}
 
           {selectedPartId && !loadingLedger && ledger.length === 0 && (
             <EmptyState title="Nenhuma movimentação para esta peça" />
@@ -450,7 +461,7 @@ export default function Estoque() {
 
       {tab === "aprovacoes" && podeMovimentar && (
         <div className="space-y-4">
-          {loadingWithdrawals && <p className="text-sm text-slate-500">Carregando…</p>}
+          {loadingWithdrawals && <p className="text-sm text-muted-foreground">Carregando…</p>}
 
           {!loadingWithdrawals && withdrawals.length === 0 && (
             <EmptyState title="Nenhuma solicitação de baixa pendente" />
@@ -483,15 +494,15 @@ export default function Estoque() {
         >
           <div className="space-y-4">
             {reviewing.subtask && (
-              <p className="text-sm text-slate-500">Subtarefa: {reviewing.subtask.title}</p>
+              <p className="text-sm text-muted-foreground">Subtarefa: {reviewing.subtask.title}</p>
             )}
-            <p className="text-sm text-slate-500">Solicitado por: {reviewing.requestedBy.name}</p>
+            <p className="text-sm text-muted-foreground">Solicitado por: {reviewing.requestedBy.name}</p>
 
             <div className="space-y-2">
               {reviewing.items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between rounded border border-slate-200 p-2 text-sm"
+                  className="flex items-center justify-between rounded-md border border-border p-2 text-sm"
                 >
                   <span>
                     {item.part.code} — {item.part.description}
@@ -702,7 +713,7 @@ export default function Estoque() {
               </>
             )}
             {editingPart && (
-              <div className="text-sm text-slate-500">
+              <div className="text-sm text-muted-foreground">
                 {editingPart.code} — {editingPart.description}
               </div>
             )}

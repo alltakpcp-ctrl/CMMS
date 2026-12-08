@@ -19,19 +19,19 @@ export function CalendarListView({ days, today, eventsByDay, onEventClick }: Cal
       {days.map((day) => {
         const events = eventsByDay.get(toDateKey(day)) ?? [];
         return (
-          <div key={toDateKey(day)} className="overflow-hidden rounded-lg border border-slate-200">
+          <div key={toDateKey(day)} className="overflow-hidden rounded-lg border border-border">
             <div
-              className={`border-b border-slate-200 px-3 py-2 text-sm font-medium ${
-                isSameDay(day, today) ? "bg-slate-900 text-white" : "bg-slate-50 text-slate-700"
+              className={`border-b border-border px-3 py-2 text-sm font-medium ${
+                isSameDay(day, today) ? "bg-primary text-primary-foreground" : "bg-muted/50 text-foreground"
               }`}
             >
               {day.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}
             </div>
 
             {events.length === 0 ? (
-              <p className="px-3 py-3 text-sm text-slate-400">Nenhuma preventiva.</p>
+              <p className="px-3 py-3 text-sm text-muted-foreground">Nenhuma preventiva.</p>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-border">
                 {events.map((plan) => {
                   const colors = DISCIPLINE_COLORS[plan.discipline];
                   return (
@@ -39,15 +39,15 @@ export function CalendarListView({ days, today, eventsByDay, onEventClick }: Cal
                       <button
                         type="button"
                         onClick={(e) => onEventClick(plan, e.currentTarget.getBoundingClientRect())}
-                        className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-slate-50 ${
-                          plan.isOverdue ? "bg-red-50" : ""
+                        className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-accent ${
+                          plan.isOverdue ? "bg-destructive/10" : ""
                         }`}
                       >
                         <span className={`h-2 w-2 shrink-0 rounded-full ${colors.dot}`} aria-hidden="true" />
-                        <span className="flex-1 truncate text-slate-800">{plan.title}</span>
-                        <span className="shrink-0 truncate text-xs text-slate-500">{plan.asset.name}</span>
+                        <span className="flex-1 truncate text-foreground">{plan.title}</span>
+                        <span className="shrink-0 truncate text-xs text-muted-foreground">{plan.asset.name}</span>
                         {plan.isOverdue && (
-                          <span className="shrink-0 text-xs font-medium text-red-600">⚠ Vencido</span>
+                          <span className="shrink-0 text-xs font-medium text-destructive">⚠ Vencido</span>
                         )}
                       </button>
                     </li>

@@ -29,10 +29,10 @@ export function CancelarForm({ workOrder, onSuccess, onClose }: ActionFormProps)
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <p className="text-sm text-slate-600">Esta ação cancela a OS. Explique o motivo.</p>
+      <p className="text-sm text-muted-foreground">Esta ação cancela a OS. Explique o motivo.</p>
       <Textarea label="Nota (obrigatória)" value={note} onChange={(e) => setNote(e.target.value)} required />
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onClose}>

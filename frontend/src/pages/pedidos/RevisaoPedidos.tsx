@@ -199,11 +199,11 @@ export default function RevisaoPedidos() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Revisão de Pedidos</h1>
-        <p className="text-sm text-slate-500">Pedidos de compra enviados, aguardando aprovação.</p>
+        <h1 className="text-xl font-semibold text-foreground">Revisão de Pedidos</h1>
+        <p className="text-sm text-muted-foreground">Pedidos de compra enviados, aguardando aprovação.</p>
       </div>
 
-      {loading && <p className="text-sm text-slate-500">Carregando…</p>}
+      {loading && <p className="text-sm text-muted-foreground">Carregando…</p>}
 
       {!loading && orders.length === 0 && <EmptyState title="Nenhum pedido aguardando revisão" />}
 
@@ -226,9 +226,9 @@ export default function RevisaoPedidos() {
           <div className="space-y-4">
             <div className="space-y-2">
               {reviewing.items.map((item) => (
-                <div key={item.id} className="rounded border border-slate-200 p-2">
+                <div key={item.id} className="rounded-md border border-border p-2">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-medium text-slate-900">
+                    <p className="text-sm font-medium text-foreground">
                       {PART_REQUEST_ITEM_TYPE_LABELS[item.itemType]} — {item.description}
                     </p>
                     {user?.canReceivePartRequests && (
@@ -243,14 +243,14 @@ export default function RevisaoPedidos() {
                       </Button>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted-foreground">
                     Indicado por {item.requestedBy.name} — solicitado: {item.quantity}
                   </p>
                   {item.supplierName && (
-                    <p className="text-xs text-slate-500">Fornecedor sugerido: {item.supplierName}</p>
+                    <p className="text-xs text-muted-foreground">Fornecedor sugerido: {item.supplierName}</p>
                   )}
                   {item.criticality != null && (
-                    <p className="text-xs text-slate-500">Criticidade: {item.criticality}</p>
+                    <p className="text-xs text-muted-foreground">Criticidade: {item.criticality}</p>
                   )}
                   <div className="mt-2 flex items-center gap-2">
                     <Input
@@ -290,23 +290,23 @@ export default function RevisaoPedidos() {
               ))}
             </div>
 
-            <div className="space-y-2 border-t border-slate-200 pt-3">
-              <p className="text-sm font-medium text-slate-900">Discussão / Sugestões de fornecedor</p>
+            <div className="space-y-2 border-t border-border pt-3">
+              <p className="text-sm font-medium text-foreground">Discussão / Sugestões de fornecedor</p>
 
-              {commentsLoading && <p className="text-sm text-slate-500">Carregando comentários…</p>}
+              {commentsLoading && <p className="text-sm text-muted-foreground">Carregando comentários…</p>}
 
               {!commentsLoading && comments.length === 0 && (
-                <p className="text-sm text-slate-500">Nenhum comentário ainda.</p>
+                <p className="text-sm text-muted-foreground">Nenhum comentário ainda.</p>
               )}
 
               {!commentsLoading && comments.length > 0 && (
                 <div className="space-y-2">
                   {comments.map((comment) => (
-                    <div key={comment.id} className="rounded border border-slate-200 p-2">
-                      <p className="text-xs text-slate-500">
+                    <div key={comment.id} className="rounded-md border border-border p-2">
+                      <p className="text-xs text-muted-foreground">
                         {comment.author.name} — {formatDateTime(comment.createdAt)}
                       </p>
-                      <p className="text-sm text-slate-900">{comment.body}</p>
+                      <p className="text-sm text-foreground">{comment.body}</p>
                       {comment.supplierName && (
                         <div className="mt-1">
                           <Badge color="sky">Fornecedor sugerido: {comment.supplierName}</Badge>

@@ -68,7 +68,7 @@ export function PartsConsumptionFields({
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-sm font-medium text-slate-700">Peças utilizadas</p>
+        <p className="text-sm font-medium text-foreground">Peças utilizadas</p>
         {!notApplicable && (
           <Button type="button" variant="secondary" onClick={addLine}>
             + Adicionar peça
@@ -117,12 +117,12 @@ export function PartsConsumptionFields({
             );
           })}
           {lines.length === 0 && (
-            <p className="text-sm text-slate-500">Nenhuma peça adicionada ainda.</p>
+            <p className="text-sm text-muted-foreground">Nenhuma peça adicionada ainda.</p>
           )}
         </div>
       )}
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
     </div>
   );
 }

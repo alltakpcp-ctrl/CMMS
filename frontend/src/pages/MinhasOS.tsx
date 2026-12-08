@@ -13,13 +13,15 @@ import { formatDateTime } from "../lib/format";
 import { getErrorMessage } from "../lib/errors";
 import { useToast } from "../components/ToastProvider";
 
+// Tons translúcidos (sky/yellow/orange/red a ~14%) em vez dos pastéis fixos: ficam iguais no tema claro e legíveis
+// no escuro (design system do CRM HOTEIS).
 const PRIORITY_BG: Record<string, string> = {
-  BAIXA: "#e0f2fe",
-  MEDIA: "#fef9c3",
-  ALTA: "#ffedd5",
-  URGENTE: "#fee2e2",
+  BAIXA: "rgb(14 165 233 / 0.12)",
+  MEDIA: "rgb(234 179 8 / 0.16)",
+  ALTA: "rgb(249 115 22 / 0.14)",
+  URGENTE: "rgb(239 68 68 / 0.14)",
 };
-const DEFAULT_BG = "#ffffff"; // card branco quando priority é null
+const DEFAULT_BG = ""; // sem prioridade: fundo padrão do cartão (bg-card)
 
 const ACTIVE_GROUPS: WorkOrderStatus[] = [
   WorkOrderStatus.PROGRAMADA,
@@ -92,7 +94,7 @@ export default function MinhasOS() {
       .finally(() => setLoadingMore(false));
   }
 
-  if (loading) return <p className="text-sm text-slate-500">Carregando…</p>;
+  if (loading) return <p className="text-sm text-muted-foreground">Carregando…</p>;
 
   const grouped = GROUPS.map((status) => ({
     status,
@@ -105,8 +107,8 @@ export default function MinhasOS() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Minhas OS</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-xl font-semibold text-foreground">Minhas OS</h1>
+        <p className="text-sm text-muted-foreground">
           {mode === "apoio"
             ? "Ordens de serviço onde você é manutentor de apoio, por status."
             : "Ordens de serviço atribuídas a você, por status."}
@@ -146,7 +148,7 @@ export default function MinhasOS() {
           (group) =>
             group.items.length > 0 && (
               <div key={group.status}>
-                <h2 className="mb-2 text-sm font-semibold text-slate-700">
+                <h2 className="mb-2 text-sm font-semibold text-foreground">
                   {STATUS_LABELS[group.status]} ({group.total ?? group.items.length})
                 </h2>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -155,17 +157,17 @@ export default function MinhasOS() {
                     return (
                       <Card
                         key={wo.id}
-                        className="cursor-pointer hover:border-slate-400"
+                        className="cursor-pointer hover:border-input"
                         style={{ backgroundColor: bg }}
                       >
                         <div onClick={() => navigate(`/ordens/${wo.id}`)}>
                           <div className="mb-1 flex items-center justify-between">
-                            <span className="font-medium text-slate-900">{wo.number}</span>
+                            <span className="font-medium text-foreground">{wo.number}</span>
                             {wo.priority && (
                               <Badge color={PRIORITY_COLORS[wo.priority]}>{PRIORITY_LABELS[wo.priority]}</Badge>
                             )}
                           </div>
-                          <div className="space-y-0.5 text-xs text-slate-600">
+                          <div className="space-y-0.5 text-xs text-muted-foreground">
                             <p>
                               <span className="font-medium">Ativo:</span> {wo.asset.name}
                             </p>
@@ -181,7 +183,7 @@ export default function MinhasOS() {
                             <p>
                               <span className="font-medium">Técnico:</span> {wo.assignedTo?.name ?? "Não designado"}
                             </p>
-                            <p className="text-slate-500">{formatDateTime(wo.createdAt)}</p>
+                            <p className="text-muted-foreground">{formatDateTime(wo.createdAt)}</p>
                           </div>
                         </div>
                       </Card>

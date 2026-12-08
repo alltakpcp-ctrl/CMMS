@@ -53,7 +53,7 @@ export function ValidarForm({ workOrder, onSuccess, onClose }: ActionFormProps) 
         />
       )}
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onClose}>

@@ -18,7 +18,7 @@ export function Pagination({ page, pageSize, total, onPageChange }: PaginationPr
   const last = Math.min(page * pageSize, total);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+    <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
       <span>
         Mostrando {first}–{last} de {total}
       </span>

@@ -6,7 +6,7 @@ export function RequireAuth({ children }: { children: JSX.Element }) {
   const location = useLocation();
 
   if (loading) {
-    return <div className="flex h-screen items-center justify-center text-slate-500">Carregando…</div>;
+    return <div className="flex h-screen items-center justify-center text-muted-foreground">Carregando…</div>;
   }
 
   if (!token || !user) {

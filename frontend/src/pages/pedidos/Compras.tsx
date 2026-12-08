@@ -34,11 +34,11 @@ export default function Compras() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Compras</h1>
-        <p className="text-sm text-slate-500">Pedidos aprovados, aguardando compra.</p>
+        <h1 className="text-xl font-semibold text-foreground">Compras</h1>
+        <p className="text-sm text-muted-foreground">Pedidos aprovados, aguardando compra.</p>
       </div>
 
-      {loading && <p className="text-sm text-slate-500">Carregando…</p>}
+      {loading && <p className="text-sm text-muted-foreground">Carregando…</p>}
 
       {!loading && orders.length === 0 && <EmptyState title="Nenhum pedido aguardando compra" />}
 
@@ -66,17 +66,17 @@ export default function Compras() {
           <div className="space-y-4">
             <div className="space-y-2">
               {viewing.items.map((item) => (
-                <div key={item.id} className="rounded border border-slate-200 p-2">
-                  <p className="text-sm font-medium text-slate-900">
+                <div key={item.id} className="rounded-md border border-border p-2">
+                  <p className="text-sm font-medium text-foreground">
                     {PART_REQUEST_ITEM_TYPE_LABELS[item.itemType]} — {item.description}
                   </p>
-                  <p className="text-xs text-slate-500">Quantidade: {item.quantity}</p>
+                  <p className="text-xs text-muted-foreground">Quantidade: {item.quantity}</p>
                 </div>
               ))}
             </div>
 
             {(viewing.children?.length ?? 0) > 0 && (
-              <p className="text-sm text-slate-700">
+              <p className="text-sm text-foreground">
                 Pedido(s) postergado(s): {viewing.children!.map((child) => child.number).join(", ")}
               </p>
             )}

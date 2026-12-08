@@ -190,7 +190,7 @@ export const MAINTENANCE_PERIODICITY_LABELS: Record<MaintenancePeriodicity, stri
 // vocabulário próprio (não o de Badge), pensado para barras de evento numa
 // grade de dias.
 export const DISCIPLINE_COLORS: Record<MaintenanceDiscipline, { bg: string; text: string; dot: string }> = {
-  MECANICA: { bg: "bg-blue-100 hover:bg-blue-200", text: "text-blue-800", dot: "bg-blue-500" },
-  ELETRICA: { bg: "bg-amber-100 hover:bg-amber-200", text: "text-amber-800", dot: "bg-amber-500" },
-  PREDIAL: { bg: "bg-emerald-100 hover:bg-emerald-200", text: "text-emerald-800", dot: "bg-emerald-500" },
+  MECANICA: { bg: "bg-blue-500/10 hover:bg-blue-500/20", text: "text-blue-800 dark:text-blue-300", dot: "bg-blue-500" },
+  ELETRICA: { bg: "bg-amber-500/10 hover:bg-amber-500/20", text: "text-amber-800 dark:text-amber-300", dot: "bg-amber-500" },
+  PREDIAL: { bg: "bg-emerald-500/10 hover:bg-emerald-500/20", text: "text-emerald-800 dark:text-emerald-300", dot: "bg-emerald-500" },
 };

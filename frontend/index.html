@@ -3,7 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/logo-alltak.png" />
     <title>CMMS — Gestão de Ordens de Serviço</title>
+    <script>
+      // Tema do design system (src/lib/theme.ts): aplica o escuro antes do React montar, para não piscar.
+      try {
+        if (localStorage.getItem("cmms-tema") === "dark") document.documentElement.classList.add("dark");
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

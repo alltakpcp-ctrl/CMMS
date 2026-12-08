@@ -104,14 +104,14 @@ export function MultiSearchableSelect({
   return (
     <div ref={containerRef} className="relative">
       {label && (
-        <label htmlFor={id} className="mb-1 block text-sm font-medium text-slate-700">
+        <label htmlFor={id} className="mb-1 block text-sm font-medium text-foreground">
           {label}
         </label>
       )}
       <div
-        className={`flex w-full flex-wrap items-center gap-1 rounded border bg-white px-2 py-1.5 ${
-          error ? "border-red-400 focus-within:border-red-500" : "border-slate-300 focus-within:border-slate-500"
-        } ${disabled ? "bg-slate-50" : ""}`}
+        className={`flex w-full flex-wrap items-center gap-1 rounded-md border bg-card px-2 py-1.5 ${
+          error ? "border-destructive focus-within:border-destructive" : "border-input focus-within:border-ring"
+        } ${disabled ? "bg-muted/50" : ""}`}
         onClick={() => {
           if (disabled) return;
           setIsOpen(true);
@@ -121,7 +121,7 @@ export function MultiSearchableSelect({
         {selectedOptions.map((option) => (
           <span
             key={option.value}
-            className="flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
+            className="flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-foreground"
           >
             {option.label}
             {!disabled && (
@@ -131,7 +131,7 @@ export function MultiSearchableSelect({
                   e.stopPropagation();
                   removeValue(option.value);
                 }}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-muted-foreground hover:text-foreground"
                 aria-label={`Remover ${option.label}`}
               >
                 ×
@@ -163,9 +163,9 @@ export function MultiSearchableSelect({
       {isOpen && !disabled && (
         <ul
           role="listbox"
-          className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded border border-slate-200 bg-white text-sm shadow-lg"
+          className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md border border-border bg-card text-sm shadow-lg"
         >
-          {filtered.length === 0 && <li className="px-3 py-2 text-slate-500">Nenhum resultado encontrado</li>}
+          {filtered.length === 0 && <li className="px-3 py-2 text-muted-foreground">Nenhum resultado encontrado</li>}
           {filtered.map((option, index) => (
             <li
               key={option.value}
@@ -176,14 +176,14 @@ export function MultiSearchableSelect({
                 selectOption(option);
               }}
               onMouseEnter={() => setHighlightedIndex(index)}
-              className={`cursor-pointer px-3 py-2 text-slate-700 ${index === highlightedIndex ? "bg-slate-100" : ""}`}
+              className={`cursor-pointer px-3 py-2 text-foreground ${index === highlightedIndex ? "bg-muted" : ""}`}
             >
               {option.label}
             </li>
           ))}
         </ul>
       )}
-      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
     </div>
   );
 }

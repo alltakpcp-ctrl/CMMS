@@ -87,11 +87,19 @@ function getAvailableActions(wo: WorkOrder, role: Role, userId: string): ActionK
   if (wo.status === WorkOrderStatus.PLANEJADA && role === Role.SUPERVISOR) {
     actions.push("programacao");
   }
-  if (wo.status === WorkOrderStatus.PROGRAMADA && (isAssignedTech || role === Role.SUPERVISOR)) {
+  // Iniciar (PROGRAMADA → EM_EXECUCAO) e encerramento técnico (EM_EXECUCAO →
+  // AGUARDANDO_VALIDACAO) são só do TECNICO na máquina de estados do backend
+  // (workOrderStateMachine.ts) — o SUPERVISOR recebia 403 ROLE_FORBIDDEN ao
+  // clicar. Para destravar uma OS, o supervisor tem "Mover fase".
+  if (wo.status === WorkOrderStatus.PROGRAMADA && isAssignedTech) {
     actions.push("iniciar");
   }
   if (wo.status === WorkOrderStatus.EM_EXECUCAO && (isAssignedTech || role === Role.SUPERVISOR)) {
-    actions.push("registrar", "encerramento");
+    // registrar() aceita o técnico responsável/apoio ou um supervisor.
+    actions.push("registrar");
+  }
+  if (wo.status === WorkOrderStatus.EM_EXECUCAO && isAssignedTech) {
+    actions.push("encerramento");
   }
   if (wo.status === WorkOrderStatus.AGUARDANDO_VALIDACAO && role === Role.SUPERVISOR) {
     actions.push("validar");
@@ -150,8 +158,8 @@ export default function DetalheOS() {
     refetchNotificacoes();
   }
 
-  if (loading) return <p className="text-sm text-slate-500">Carregando…</p>;
-  if (!workOrder || !user) return <p className="text-sm text-slate-500">OS não encontrada.</p>;
+  if (loading) return <p className="text-sm text-muted-foreground">Carregando…</p>;
+  if (!workOrder || !user) return <p className="text-sm text-muted-foreground">OS não encontrada.</p>;
 
   const actions = getAvailableActions(workOrder, user.role, user.id);
 
@@ -159,8 +167,8 @@ export default function DetalheOS() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">{workOrder.number}</h1>
-          <p className="text-sm text-slate-500">{workOrder.title}</p>
+          <h1 className="text-xl font-semibold text-foreground">{workOrder.number}</h1>
+          <p className="text-sm text-muted-foreground">{workOrder.title}</p>
         </div>
         <div className="flex gap-2">
           {workOrder.excludedAt && <Badge color="red">Excluída</Badge>}
@@ -172,7 +180,7 @@ export default function DetalheOS() {
       </div>
 
       {workOrder.excludedAt && (
-        <div className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-900">
+        <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
           <p className="font-medium">Esta OS foi excluída — sem ação disponível.</p>
           <p className="mt-1">
             Motivo: "{workOrder.exclusionReason}" — {workOrder.excludedBy?.name ?? "—"} ·{" "}
@@ -198,28 +206,28 @@ export default function DetalheOS() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
-            <h2 className="mb-3 text-sm font-semibold text-slate-900">Dados da solicitação</h2>
+            <h2 className="mb-3 text-sm font-semibold text-foreground">Dados da solicitação</h2>
             <dl className="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
-              <dt className="text-slate-500">Tipo</dt>
-              <dd className="text-slate-900">{TYPE_LABELS[workOrder.type]}</dd>
-              <dt className="text-slate-500">Ativo</dt>
-              <dd className="text-slate-900">
+              <dt className="text-muted-foreground">Tipo</dt>
+              <dd className="text-foreground">{TYPE_LABELS[workOrder.type]}</dd>
+              <dt className="text-muted-foreground">Ativo</dt>
+              <dd className="text-foreground">
                 {workOrder.asset.code} — {workOrder.asset.name}
               </dd>
-              <dt className="text-slate-500">Setor destino</dt>
-              <dd className="text-slate-900">{workOrder.targetSector?.name ?? "—"}</dd>
-              <dt className="text-slate-500">Solicitante</dt>
-              <dd className="text-slate-900">{workOrder.requester.name}</dd>
-              <dt className="text-slate-500">Responsável</dt>
-              <dd className="text-slate-900">{workOrder.assignedTo?.name ?? "—"}</dd>
+              <dt className="text-muted-foreground">Setor destino</dt>
+              <dd className="text-foreground">{workOrder.targetSector?.name ?? "—"}</dd>
+              <dt className="text-muted-foreground">Solicitante</dt>
+              <dd className="text-foreground">{workOrder.requester.name}</dd>
+              <dt className="text-muted-foreground">Responsável</dt>
+              <dd className="text-foreground">{workOrder.assignedTo?.name ?? "—"}</dd>
               {workOrder.assignees.length > 0 && (
                 <>
-                  <dt className="text-slate-500">Apoio</dt>
+                  <dt className="text-muted-foreground">Apoio</dt>
                   <dd className="flex flex-wrap gap-1">
                     {workOrder.assignees.map((assignee) => (
                       <span
                         key={assignee.id}
-                        className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
+                        className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-foreground"
                       >
                         {assignee.user.name}
                       </span>
@@ -227,20 +235,20 @@ export default function DetalheOS() {
                   </dd>
                 </>
               )}
-              <dt className="text-slate-500">Programação</dt>
-              <dd className="text-slate-900">
+              <dt className="text-muted-foreground">Programação</dt>
+              <dd className="text-foreground">
                 {workOrder.scheduledStart ? formatDateTime(workOrder.scheduledStart) : "—"}
                 {workOrder.scheduledEnd ? ` até ${formatDateTime(workOrder.scheduledEnd)}` : ""}
               </dd>
             </dl>
             <div className="mt-4">
-              <p className="text-sm font-medium text-slate-700">Descrição</p>
-              <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{workOrder.description}</p>
+              <p className="text-sm font-medium text-foreground">Descrição</p>
+              <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{workOrder.description}</p>
             </div>
             {workOrder.plan && (
               <div className="mt-4">
-                <p className="text-sm font-medium text-slate-700">Plano</p>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{workOrder.plan}</p>
+                <p className="text-sm font-medium text-foreground">Plano</p>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{workOrder.plan}</p>
               </div>
             )}
           </Card>
@@ -257,61 +265,61 @@ export default function DetalheOS() {
           {workOrder.executions.length > 0 &&
             workOrder.executions.map((execution, index) => (
               <Card key={execution.id}>
-                <h2 className="mb-3 text-sm font-semibold text-slate-900">
+                <h2 className="mb-3 text-sm font-semibold text-foreground">
                   Execução — Ciclo {index + 1}
                   {execution.startedAt ? ` (${formatDateTime(execution.startedAt)})` : ""}
                 </h2>
                 <dl className="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
-                  <dt className="text-slate-500">Início</dt>
-                  <dd className="text-slate-900">
+                  <dt className="text-muted-foreground">Início</dt>
+                  <dd className="text-foreground">
                     {formatDateTime(execution.startedAt)}
-                    {execution.startedBy && <span className="text-slate-500"> · {execution.startedBy.name}</span>}
+                    {execution.startedBy && <span className="text-muted-foreground"> · {execution.startedBy.name}</span>}
                   </dd>
-                  <dt className="text-slate-500">Fim</dt>
-                  <dd className="text-slate-900">
+                  <dt className="text-muted-foreground">Fim</dt>
+                  <dd className="text-foreground">
                     {formatDateTime(execution.finishedAt)}
-                    {execution.endedBy && <span className="text-slate-500"> · {execution.endedBy.name}</span>}
+                    {execution.endedBy && <span className="text-muted-foreground"> · {execution.endedBy.name}</span>}
                     {execution.finishedAt && !execution.endedBy && (
-                      <span className="text-slate-500"> · encerrada automaticamente</span>
+                      <span className="text-muted-foreground"> · encerrada automaticamente</span>
                     )}
                   </dd>
                   {execution.outcome && (
                     <>
-                      <dt className="text-slate-500">Resultado</dt>
-                      <dd className="text-slate-900">{EXECUTION_OUTCOME_LABELS[execution.outcome] ?? execution.outcome}</dd>
+                      <dt className="text-muted-foreground">Resultado</dt>
+                      <dd className="text-foreground">{EXECUTION_OUTCOME_LABELS[execution.outcome] ?? execution.outcome}</dd>
                     </>
                   )}
-                  <dt className="text-slate-500">5S / Limpeza</dt>
-                  <dd className="text-slate-900">{execution.cleanupDone ? "Sim" : "Não"}</dd>
+                  <dt className="text-muted-foreground">5S / Limpeza</dt>
+                  <dd className="text-foreground">{execution.cleanupDone ? "Sim" : "Não"}</dd>
                 </dl>
                 {execution.riskAnalysis && (
                   <div className="mt-3">
-                    <p className="text-sm font-medium text-slate-700">Análise de risco</p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{execution.riskAnalysis}</p>
+                    <p className="text-sm font-medium text-foreground">Análise de risco</p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{execution.riskAnalysis}</p>
                   </div>
                 )}
                 {execution.rootCause && (
                   <div className="mt-3">
-                    <p className="text-sm font-medium text-slate-700">Causa raiz</p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{execution.rootCause}</p>
+                    <p className="text-sm font-medium text-foreground">Causa raiz</p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{execution.rootCause}</p>
                   </div>
                 )}
                 {execution.repairDescription && (
                   <div className="mt-3">
-                    <p className="text-sm font-medium text-slate-700">Reparo realizado</p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">
+                    <p className="text-sm font-medium text-foreground">Reparo realizado</p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
                       {execution.repairDescription}
                     </p>
                   </div>
                 )}
                 {execution.logs.length > 0 && (
                   <div className="mt-3">
-                    <p className="text-sm font-medium text-slate-700">Histórico de registros</p>
+                    <p className="text-sm font-medium text-foreground">Histórico de registros</p>
                     <ul className="mt-1 space-y-2">
                       {execution.logs.map((log) => (
-                        <li key={log.id} className="border-l-2 border-slate-200 pl-2">
-                          <p className="whitespace-pre-line text-sm text-slate-600">{log.note}</p>
-                          <p className="mt-0.5 text-xs text-slate-400">
+                        <li key={log.id} className="border-l-2 border-border pl-2">
+                          <p className="whitespace-pre-line text-sm text-muted-foreground">{log.note}</p>
+                          <p className="mt-0.5 text-xs text-muted-foreground">
                             {log.author.name} — {formatDateTime(log.createdAt)}
                           </p>
                         </li>
@@ -321,20 +329,20 @@ export default function DetalheOS() {
                 )}
                 {execution.startNote && (
                   <div className="mt-3">
-                    <p className="text-sm font-medium text-slate-700">Nota de início</p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{execution.startNote}</p>
+                    <p className="text-sm font-medium text-foreground">Nota de início</p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{execution.startNote}</p>
                   </div>
                 )}
                 {execution.testNotes && (
                   <div className="mt-3">
-                    <p className="text-sm font-medium text-slate-700">Notas de teste</p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{execution.testNotes}</p>
+                    <p className="text-sm font-medium text-foreground">Notas de teste</p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{execution.testNotes}</p>
                   </div>
                 )}
                 {execution.endNote && (
                   <div className="mt-3">
-                    <p className="text-sm font-medium text-slate-700">Nota de encerramento</p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{execution.endNote}</p>
+                    <p className="text-sm font-medium text-foreground">Nota de encerramento</p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{execution.endNote}</p>
                   </div>
                 )}
               </Card>
@@ -342,16 +350,16 @@ export default function DetalheOS() {
 
           {workOrder.parts.length > 0 && (
             <Card>
-              <h2 className="mb-3 text-sm font-semibold text-slate-900">Peças utilizadas</h2>
+              <h2 className="mb-3 text-sm font-semibold text-foreground">Peças utilizadas</h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="text-xs uppercase text-slate-500">
+                  <thead className="text-xs uppercase text-muted-foreground">
                     <tr>
                       <th className="pb-2">Peça</th>
                       <th className="pb-2">Quantidade</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-border">
                     {workOrder.parts.map((wp) => (
                       <tr key={wp.id}>
                         <td className="py-2">
@@ -370,10 +378,10 @@ export default function DetalheOS() {
 
           {workOrder.stockWithdrawalRequests.length > 0 && (
             <Card>
-              <h2 className="mb-3 text-sm font-semibold text-slate-900">Solicitações de baixa de estoque</h2>
+              <h2 className="mb-3 text-sm font-semibold text-foreground">Solicitações de baixa de estoque</h2>
               <ul className="space-y-2">
                 {workOrder.stockWithdrawalRequests.map((wr) => (
-                  <li key={wr.id} className="rounded border border-slate-200 p-2 text-sm">
+                  <li key={wr.id} className="rounded-md border border-border p-2 text-sm">
                     <div className="flex items-center justify-between">
                       <span>
                         {wr.notApplicable
@@ -385,7 +393,7 @@ export default function DetalheOS() {
                       </Badge>
                     </div>
                     {wr.reviewNotes && (
-                      <p className="mt-1 text-xs text-slate-500">Motivo: {wr.reviewNotes}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">Motivo: {wr.reviewNotes}</p>
                     )}
                   </li>
                 ))}
@@ -395,18 +403,18 @@ export default function DetalheOS() {
         </div>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-900">Linha do tempo</h2>
+          <h2 className="mb-3 text-sm font-semibold text-foreground">Linha do tempo</h2>
           <ol className="space-y-4">
             {workOrder.statusHistory?.map((entry) => (
-              <li key={entry.id} className="border-l-2 border-slate-200 pl-3">
-                <p className="text-sm font-medium text-slate-900">
+              <li key={entry.id} className="border-l-2 border-border pl-3">
+                <p className="text-sm font-medium text-foreground">
                   {entry.fromStatus ? `${STATUS_LABELS[entry.fromStatus]} → ` : ""}
                   {STATUS_LABELS[entry.toStatus]}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   {entry.changedBy.name} · {formatDateTime(entry.changedAt)}
                 </p>
-                {entry.note && <p className="mt-1 text-xs text-slate-600">"{entry.note}"</p>}
+                {entry.note && <p className="mt-1 text-xs text-muted-foreground">"{entry.note}"</p>}
               </li>
             ))}
           </ol>

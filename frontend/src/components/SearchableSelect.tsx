@@ -98,7 +98,7 @@ export function SearchableSelect({
   return (
     <div ref={containerRef} className="relative">
       {label && (
-        <label htmlFor={id} className="mb-1 block text-sm font-medium text-slate-700">
+        <label htmlFor={id} className="mb-1 block text-sm font-medium text-foreground">
           {label}
         </label>
       )}
@@ -123,16 +123,16 @@ export function SearchableSelect({
           setIsOpen(true);
         }}
         onKeyDown={handleKeyDown}
-        className={`w-full rounded border bg-white px-3 py-2 text-sm focus:outline-none ${
-          error ? "border-red-400 focus:border-red-500" : "border-slate-300 focus:border-slate-500"
+        className={`w-full rounded-md border bg-card px-3 py-2 text-sm focus:outline-none ${
+          error ? "border-destructive focus:border-destructive" : "border-input focus:border-ring"
         }`}
       />
       {isOpen && !disabled && (
         <ul
           role="listbox"
-          className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded border border-slate-200 bg-white text-sm shadow-lg"
+          className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md border border-border bg-card text-sm shadow-lg"
         >
-          {filtered.length === 0 && <li className="px-3 py-2 text-slate-500">Nenhum resultado encontrado</li>}
+          {filtered.length === 0 && <li className="px-3 py-2 text-muted-foreground">Nenhum resultado encontrado</li>}
           {filtered.map((option, index) => (
             <li
               key={option.value}
@@ -143,8 +143,8 @@ export function SearchableSelect({
                 selectOption(option);
               }}
               onMouseEnter={() => setHighlightedIndex(index)}
-              className={`cursor-pointer px-3 py-2 ${index === highlightedIndex ? "bg-slate-100" : ""} ${
-                option.value === value ? "font-medium text-slate-900" : "text-slate-700"
+              className={`cursor-pointer px-3 py-2 ${index === highlightedIndex ? "bg-muted" : ""} ${
+                option.value === value ? "font-medium text-foreground" : "text-foreground"
               }`}
             >
               {option.label}
@@ -152,7 +152,7 @@ export function SearchableSelect({
           ))}
         </ul>
       )}
-      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
     </div>
   );
 }

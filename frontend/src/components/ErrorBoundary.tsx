@@ -26,13 +26,13 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.error) {
       return (
-        <div className="flex h-screen flex-col items-center justify-center gap-4 bg-slate-50 p-6 text-center">
-          <h1 className="text-lg font-semibold text-slate-900">Ocorreu um erro inesperado</h1>
-          <p className="max-w-md text-sm text-slate-500">
+        <div className="flex h-screen flex-col items-center justify-center gap-4 bg-muted/50 p-6 text-center">
+          <h1 className="text-lg font-semibold text-foreground">Ocorreu um erro inesperado</h1>
+          <p className="max-w-md text-sm text-muted-foreground">
             Algo deu errado ao carregar esta página. Tente recarregar; se o problema continuar, avise a equipe
             responsável com os detalhes abaixo.
           </p>
-          <pre className="max-w-md overflow-x-auto rounded border border-slate-200 bg-white p-3 text-left text-xs text-slate-600">
+          <pre className="max-w-md overflow-x-auto rounded-md border border-border bg-card p-3 text-left text-xs text-muted-foreground">
             {this.state.error.message}
           </pre>
           <Button onClick={() => window.location.reload()}>Recarregar página</Button>

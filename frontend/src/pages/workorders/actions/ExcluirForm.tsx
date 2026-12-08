@@ -34,13 +34,13 @@ export function ExcluirForm({ workOrder, onSuccess, onClose }: ActionFormProps) 
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-muted-foreground">
         A OS não é apagada — some das telas e indicadores, mas continua visível no Baú com este motivo. Se a OS
         estiver em andamento, qualquer execução em aberto é fechada automaticamente.
       </p>
       <Textarea label="Motivo (obrigatório)" value={reason} onChange={(e) => setReason(e.target.value)} required />
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onClose}>

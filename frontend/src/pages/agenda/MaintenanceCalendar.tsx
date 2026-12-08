@@ -227,20 +227,20 @@ export function MaintenanceCalendar() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Calendário de preventivas</h2>
-          <p className="text-sm text-slate-500">{formatPeriodLabel(view, reference)}</p>
+          <h2 className="text-lg font-semibold text-foreground">Calendário de preventivas</h2>
+          <p className="text-sm text-muted-foreground">{formatPeriodLabel(view, reference)}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {canManage && <Button onClick={() => setModal({ mode: "create" })}>Adicionar preventiva</Button>}
 
-          <div className="flex overflow-hidden rounded border border-slate-300">
+          <div className="flex overflow-hidden rounded-md border border-input">
             {(Object.keys(VIEW_LABELS) as CalendarView[]).map((v) => (
               <button
                 key={v}
                 onClick={() => setView(v)}
                 className={`px-3 py-1.5 text-sm font-medium ${
-                  view === v ? "bg-slate-900 text-white" : "bg-white text-slate-700 hover:bg-slate-50"
+                  view === v ? "bg-primary text-primary-foreground" : "bg-card text-foreground hover:bg-accent"
                 }`}
               >
                 {VIEW_LABELS[v]}
@@ -277,7 +277,7 @@ export function MaintenanceCalendar() {
 
         <div className="flex-1">
           {loading && plans.length === 0 ? (
-            <p className="text-sm text-slate-500">Carregando…</p>
+            <p className="text-sm text-muted-foreground">Carregando…</p>
           ) : view === "month" ? (
             <CalendarMonthView
               weeks={getMonthMatrix(reference)}
@@ -298,18 +298,18 @@ export function MaintenanceCalendar() {
       </div>
 
       {canManage && draftPlans.length > 0 && (
-        <div className="rounded border border-amber-200 bg-amber-50 p-3">
-          <p className="mb-2 text-sm font-medium text-amber-900">
+        <div className="rounded-md border border-status-alerta/30 bg-status-alerta/10 p-3">
+          <p className="mb-2 text-sm font-medium text-status-alerta">
             Rascunhos pendentes de periodicidade ({draftPlans.length})
           </p>
           <ul className="space-y-1">
             {draftPlans.map((plan) => (
-              <li key={plan.id} className="flex items-center justify-between gap-2 text-sm text-amber-900">
+              <li key={plan.id} className="flex items-center justify-between gap-2 text-sm text-status-alerta">
                 <span>
                   {plan.title} — {plan.asset.name}
                 </span>
                 <button
-                  className="text-amber-700 underline hover:text-amber-900"
+                  className="text-status-alerta underline hover:text-status-alerta/80"
                   onClick={() => setModal({ mode: "edit", planId: plan.id })}
                 >
                   Completar plano

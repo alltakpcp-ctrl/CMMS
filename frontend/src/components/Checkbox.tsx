@@ -5,12 +5,12 @@ interface CheckboxProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({ label, id, className = "", ...props }, ref) => (
-  <label htmlFor={id} className="flex items-center gap-2 text-sm text-slate-700">
+  <label htmlFor={id} className="flex items-center gap-2 text-sm text-foreground">
     <input
       ref={ref}
       id={id}
       type="checkbox"
-      className={`h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-500 ${className}`}
+      className={`h-4 w-4 shrink-0 rounded-sm border-primary accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${className}`}
       {...props}
     />
     {label}

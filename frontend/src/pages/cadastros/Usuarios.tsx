@@ -210,8 +210,8 @@ export default function Usuarios() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Usuários</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-xl font-semibold text-foreground">Usuários</h1>
+          <p className="text-sm text-muted-foreground">
             Cadastro de contas do sistema. Usuários com histórico operacional (OS, pedidos,
             aprovações) não podem ser excluídos — desative-os em vez disso.
           </p>
@@ -219,7 +219,7 @@ export default function Usuarios() {
         <Button onClick={openCreate}>Novo usuário</Button>
       </div>
 
-      {loading && <p className="text-sm text-slate-500">Carregando…</p>}
+      {loading && <p className="text-sm text-muted-foreground">Carregando…</p>}
 
       {!loading && users.length === 0 && <EmptyState title="Nenhum usuário cadastrado" />}
 
@@ -371,7 +371,7 @@ export default function Usuarios() {
               ))}
             </Select>
             {editing.id === currentUser?.id && (
-              <p className="text-xs text-amber-600">Você não pode alterar seu próprio perfil.</p>
+              <p className="text-xs text-status-alerta">Você não pode alterar seu próprio perfil.</p>
             )}
 
             {editForm.role === Role.OPERADOR && (
@@ -406,7 +406,7 @@ export default function Usuarios() {
               disabled={editing.id === currentUser?.id}
             />
             {editing.id === currentUser?.id && (
-              <p className="text-xs text-amber-600">Você não pode desativar seu próprio usuário.</p>
+              <p className="text-xs text-status-alerta">Você não pode desativar seu próprio usuário.</p>
             )}
             <Checkbox
               label="Pode receber pedidos de peças"
@@ -424,7 +424,7 @@ export default function Usuarios() {
               onChange={(e) => setEditForm({ ...editForm, canPurchase: e.target.checked })}
             />
 
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               Senha não é editável por aqui. Use o botão "Redefinir senha" na lista para trocar a senha.
             </p>
 
@@ -454,7 +454,7 @@ export default function Usuarios() {
               error={passwordFieldError ?? undefined}
               required
             />
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               Mínimo 8 caracteres, com ao menos 1 letra maiúscula, 1 número e 1 caractere especial.
             </p>
 

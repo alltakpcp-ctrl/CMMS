@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
+import { GradientDonut } from "../../components/charts/GradientDonut";
 import { useAuth } from "../../auth/AuthContext";
 import * as stockApi from "../../api/stock";
 import { StockDashboard } from "../../types";
@@ -48,7 +48,7 @@ export function EstoqueDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  if (loading) return <p className="text-sm text-slate-500">Carregando…</p>;
+  if (loading) return <p className="text-sm text-muted-foreground">Carregando…</p>;
   if (!data) return <EmptyState title="Não foi possível carregar o dashboard" />;
 
   const armarioItems: BarItem[] = data.byArmario.map((a) => ({
@@ -81,75 +81,48 @@ export function EstoqueDashboard() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="kpi-grid onda grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Card>
-          <p className="text-sm text-slate-500">Peças ativas</p>
-          <p className="mt-1 text-3xl font-semibold text-slate-900">{data.summary.totalParts}</p>
+          <p className="text-sm text-muted-foreground">Peças ativas</p>
+          <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-foreground">{data.summary.totalParts}</p>
         </Card>
         <Card>
-          <p className="text-sm text-slate-500">Saldo total (unidades)</p>
-          <p className="mt-1 text-3xl font-semibold text-slate-900">{data.summary.totalStockQty}</p>
+          <p className="text-sm text-muted-foreground">Saldo total (unidades)</p>
+          <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-foreground">{data.summary.totalStockQty}</p>
         </Card>
         <Card>
-          <p className="text-sm text-slate-500">Peças em urgência</p>
-          <p className={`mt-1 text-3xl font-semibold ${urgentCount > 0 ? "text-red-700" : "text-slate-900"}`}>
+          <p className="text-sm text-muted-foreground">Peças em urgência</p>
+          <p className={`mt-1 text-3xl font-semibold tracking-tight tabular-nums ${urgentCount > 0 ? "text-destructive" : "text-foreground"}`}>
             {urgentCount}
           </p>
         </Card>
         <Card>
-          <p className="text-sm text-slate-500">Sem giro (90+ dias)</p>
-          <p className="mt-1 text-3xl font-semibold text-slate-900">{data.deadStock.length}</p>
+          <p className="text-sm text-muted-foreground">Sem giro (90+ dias)</p>
+          <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-foreground">{data.deadStock.length}</p>
         </Card>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-900">Status do estoque</h2>
+          <h2 className="mb-3 text-sm font-semibold text-foreground">Status do estoque</h2>
           {statusTotal > 0 ? (
-            <div className="flex flex-col items-center gap-4 sm:flex-row">
-              <div style={{ width: "100%", maxWidth: 200, height: 200 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={data.byStatus}
-                      dataKey="count"
-                      nameKey="status"
-                      innerRadius="55%"
-                      outerRadius="80%"
-                      paddingAngle={1}
-                    >
-                      {data.byStatus.map((entry) => (
-                        <Cell key={entry.status} fill={STATUS_DASHBOARD_COLORS[entry.status] ?? FALLBACK_COLOR} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(value, name) => [value, STOCK_STATUS_LABELS[name as StockStatus] ?? String(name)]}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <div className="flex flex-1 flex-col gap-1.5 text-sm">
-                {data.byStatus.map((entry) => (
-                  <div key={entry.status} className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm"
-                        style={{ backgroundColor: STATUS_DASHBOARD_COLORS[entry.status] ?? FALLBACK_COLOR }}
-                      />
-                      <span className="text-slate-700">{STOCK_STATUS_LABELS[entry.status]}</span>
-                    </div>
-                    <span className="tabular-nums font-medium text-slate-900">{entry.count} peças</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <GradientDonut
+              centerLabel="peças"
+              formatValue={(v) => `${v} peças`}
+              data={data.byStatus.map((entry) => ({
+                key: entry.status,
+                label: STOCK_STATUS_LABELS[entry.status],
+                value: entry.count,
+                color: STATUS_DASHBOARD_COLORS[entry.status] ?? FALLBACK_COLOR,
+              }))}
+            />
           ) : (
             <EmptyState title="Nenhuma peça cadastrada" />
           )}
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-900">Top 10 ativos que mais consomem peças</h2>
+          <h2 className="mb-3 text-sm font-semibold text-foreground">Top 10 ativos que mais consomem peças</h2>
           {topConsumingAssetItems.length > 0 ? (
             <PhaseDurationChart items={topConsumingAssetItems} barColor="#4a3aa7" />
           ) : (
@@ -162,7 +135,7 @@ export function EstoqueDashboard() {
       </div>
 
       <Card>
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">Quantidade por armário</h2>
+        <h2 className="mb-3 text-sm font-semibold text-foreground">Quantidade por armário</h2>
         {armarioItems.length > 0 ? (
           <PhaseDurationChart items={armarioItems} barColor="#2a78d6" />
         ) : (
@@ -171,7 +144,7 @@ export function EstoqueDashboard() {
       </Card>
 
       <Card>
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">Peças mais utilizadas (Top 20)</h2>
+        <h2 className="mb-3 text-sm font-semibold text-foreground">Peças mais utilizadas (Top 20)</h2>
         {topUsedItems.length > 0 ? (
           <PhaseDurationChart items={topUsedItems} barColor="#eb6834" />
         ) : (
@@ -184,8 +157,8 @@ export function EstoqueDashboard() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
-          <h2 className="text-sm font-semibold text-slate-900">Peças sem giro</h2>
-          <p className="mb-3 mt-1 text-xs text-slate-500">
+          <h2 className="text-sm font-semibold text-foreground">Peças sem giro</h2>
+          <p className="mb-3 mt-1 text-xs text-muted-foreground">
             Saldo positivo sem nenhuma saída nos últimos 90 dias (ou nunca movimentadas).
           </p>
           {data.deadStock.length > 0 ? (
@@ -204,7 +177,7 @@ export function EstoqueDashboard() {
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-900">Últimas movimentações</h2>
+          <h2 className="mb-3 text-sm font-semibold text-foreground">Últimas movimentações</h2>
           {data.recentMovements.length > 0 ? (
             <Table
               rows={data.recentMovements}
