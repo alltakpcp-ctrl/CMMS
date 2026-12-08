@@ -33,7 +33,8 @@ function DonutTooltip({
   formatValue: (v: number) => string;
 }) {
   const slice = active ? payload?.[0]?.payload : undefined;
-  if (!slice) return null;
+  // O anel cinza de fundo (trilho) também dispara o tooltip, com um payload sem cor/rótulo — ignorar.
+  if (!slice || !slice.color || !slice.key) return null;
   const pct = total > 0 ? Math.round((slice.value / total) * 100) : 0;
   return (
     <div className="rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">

@@ -207,6 +207,95 @@ export async function getPartLedger(partId: string) {
   });
 }
 
+const COST_WINDOW_DAYS = 90;
+
+/**
+ * Indicadores de custo das peças (08/12/2026). `Part.unitCost` = último custo sem ICMS do Sankhya
+ * (scripts/update-unit-cost-sankhya.ts). Consumo é valorado pelo custo ATUAL da peça (não há custo
+ * histórico gravado no StockMovement de SAIDA); peças sem custo ficam fora das somas e são contadas
+ * à parte, para a tela mostrar a cobertura.
+ */
+async function buildCostIndicators(
+  parts: { id: string; code: string; description: string; unit: string; stockQty: number; unitCost: unknown }[],
+  saidas: {
+    partId: string;
+    quantity: number;
+    createdAt: Date;
+    workOrder: { assetId: string; asset: { code: string; name: string } } | null;
+  }[]
+) {
+  const costById = new Map<string, number>();
+  for (const p of parts) if (p.unitCost !== null && p.unitCost !== undefined) costById.set(p.id, Number(p.unitCost));
+
+  // saídas podem ser de peça inativa (fora de `parts`) — buscar o custo delas também
+  const missingIds = [...new Set(saidas.map((s) => s.partId))].filter((id) => !costById.has(id) && !parts.some((p) => p.id === id));
+  if (missingIds.length) {
+    const extra = await prisma.part.findMany({ where: { id: { in: missingIds } }, select: { id: true, unitCost: true } });
+    for (const p of extra) if (p.unitCost !== null) costById.set(p.id, Number(p.unitCost));
+  }
+
+  const withCost = parts.filter((p) => costById.has(p.id));
+  const stockValue = withCost.reduce((sum, p) => sum + p.stockQty * costById.get(p.id)!, 0);
+  const topPartsByStockValue = withCost
+    .filter((p) => p.stockQty > 0)
+    .map((p) => ({
+      partId: p.id,
+      code: p.code,
+      description: p.description,
+      unit: p.unit,
+      stockQty: p.stockQty,
+      unitCost: costById.get(p.id)!,
+      stockValue: p.stockQty * costById.get(p.id)!,
+    }))
+    .sort((a, b) => b.stockValue - a.stockValue)
+    .slice(0, 10);
+
+  const windowStart = Date.now() - COST_WINDOW_DAYS * 86_400_000;
+  let consumedValueTotal = 0;
+  let consumedValueWindow = 0;
+  let outboundWithoutCost = 0;
+  const assetMap = new Map<string, { assetId: string; code: string; name: string; value: number; quantity: number }>();
+  for (const s of saidas) {
+    const cost = costById.get(s.partId);
+    if (cost === undefined) {
+      outboundWithoutCost += 1;
+      continue;
+    }
+    const value = s.quantity * cost;
+    consumedValueTotal += value;
+    if (s.createdAt.getTime() >= windowStart) consumedValueWindow += value;
+    if (s.workOrder) {
+      const e = assetMap.get(s.workOrder.assetId) ?? {
+        assetId: s.workOrder.assetId,
+        code: s.workOrder.asset.code,
+        name: s.workOrder.asset.name,
+        value: 0,
+        quantity: 0,
+      };
+      e.value += value;
+      e.quantity += s.quantity;
+      assetMap.set(s.workOrder.assetId, e);
+    }
+  }
+  const round2 = (n: number) => Math.round(n * 100) / 100;
+
+  return {
+    windowDays: COST_WINDOW_DAYS,
+    stockValue: round2(stockValue),
+    partsWithCost: withCost.length,
+    partsWithoutCost: parts.length - withCost.length,
+    consumedValueTotal: round2(consumedValueTotal),
+    consumedValueWindow: round2(consumedValueWindow),
+    outboundTotal: saidas.length,
+    outboundWithoutCost,
+    topAssetsByCost: [...assetMap.values()]
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 10)
+      .map((a) => ({ ...a, value: round2(a.value) })),
+    topPartsByStockValue: topPartsByStockValue.map((p) => ({ ...p, stockValue: round2(p.stockValue) })),
+  };
+}
+
 export async function getStockDashboard() {
   const [parts, topUsedGroups, lastOutboundByPart, recentMovements, saidaWithAsset] = await Promise.all([
     prisma.part.findMany({
@@ -242,6 +331,7 @@ export async function getStockDashboard() {
       select: {
         partId: true,
         quantity: true,
+        createdAt: true,
         workOrder: { select: { assetId: true, asset: { select: { code: true, name: true } } } },
       },
     }),
@@ -332,6 +422,8 @@ export async function getStockDashboard() {
     };
   });
 
+  const costs = await buildCostIndicators(partsWithStatus, saidaWithAsset);
+
   const topUsedPartIds = topUsedGroups.map((g) => g.partId);
   const topUsedPartsById = new Map(
     (await prisma.part.findMany({ where: { id: { in: topUsedPartIds } } })).map((p) => [p.id, p])
@@ -407,6 +499,7 @@ export async function getStockDashboard() {
     },
     byStatus,
     byArmario,
+    costs,
     topConsumingAssets,
     topUsedParts,
     deadStock,

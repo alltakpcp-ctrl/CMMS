@@ -385,6 +385,27 @@ export interface StockDashboard {
   };
   byStatus: { status: StockStatus; count: number; stockQty: number }[];
   byArmario: { armario: string; count: number; stockQty: number }[];
+  /** Indicadores de custo (Part.unitCost = último custo sem ICMS do Sankhya). */
+  costs: {
+    windowDays: number;
+    stockValue: number;
+    partsWithCost: number;
+    partsWithoutCost: number;
+    consumedValueTotal: number;
+    consumedValueWindow: number;
+    outboundTotal: number;
+    outboundWithoutCost: number;
+    topAssetsByCost: { assetId: string; code: string; name: string; value: number; quantity: number }[];
+    topPartsByStockValue: {
+      partId: string;
+      code: string;
+      description: string;
+      unit: string;
+      stockQty: number;
+      unitCost: number;
+      stockValue: number;
+    }[];
+  };
   topConsumingAssets: {
     assetId: string;
     assetCode: string;

@@ -3,8 +3,11 @@
 // seguindo a entidade (status, tipo, prioridade), só ganha profundidade — a legenda e a tabela seguem com o mesmo
 // tom, então nenhuma informação depende só do degradê.
 
-function parseHex(hex: string): [number, number, number] {
-  const h = hex.replace("#", "");
+const NEUTRAL = "#c3c2b7";
+
+// Cor ausente (ex.: payload de tooltip sem `color`) nunca pode derrubar a tela inteira — cai no cinza neutro.
+function parseHex(hex: string | undefined | null): [number, number, number] {
+  const h = (typeof hex === "string" && /^#?[0-9a-f]{3}([0-9a-f]{3})?$/i.test(hex) ? hex : NEUTRAL).replace("#", "");
   const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
   const n = parseInt(full, 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -51,5 +54,5 @@ export function barGlow(hex: string): string {
 
 /** Id estável para um <linearGradient> do SVG a partir da cor. */
 export function gradientId(prefix: string, hex: string): string {
-  return `${prefix}-${hex.replace("#", "")}`;
+  return `${prefix}-${(hex || NEUTRAL).replace("#", "")}`;
 }

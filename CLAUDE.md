@@ -132,10 +132,14 @@ Além do ciclo de OS, o sistema também cobre:
   "sem giro" (saldo > 0 sem nenhuma SAIDA nos últimos 90 dias, constante
   `DEAD_STOCK_DAYS`). Consumido pela aba "Dashboard" de `Estoque.tsx`
   (`pages/estoque/EstoqueDashboard.tsx`), aba padrão ao abrir `/estoque`.
-  `summary.totalValue`/`partsWithoutCost` continuam calculados pela API mas
-  **não têm mais card na UI** (removido por pedido de negócio — não exibir
-  valor monetário do estoque no dashboard); não remover o cálculo do backend
-  sem confirmar que nenhum outro consumidor depende dele.
+  `summary.totalValue`/`partsWithoutCost` continuam calculados pela API sem
+  card próprio. **Desde 08/12/2026 (pedido do usuário) o dashboard volta a
+  mostrar custo**, no bloco `costs` (`stock/service.ts#buildCostIndicators`,
+  seção "Custos das peças" em `EstoqueDashboard.tsx`): valor em estoque,
+  consumo em OS valorado (90 dias e total — SAIDA × `Part.unitCost` **atual**,
+  não há custo histórico no `StockMovement`), cobertura (peças com valor ÷
+  peças ativas), top 10 ativos por custo de peças e top 10 peças por valor em
+  estoque. Peças sem `unitCost` ficam fora das somas e são contadas à parte.
 - **Consumo de peças = declaração obrigatória + aprovação, não baixa direta.**
   Ao encerrar tecnicamente uma OS (`encerramentoTecnico`) ou concluir uma
   subtarefa (`finishSubtask`), o técnico é obrigado a declarar peças usadas

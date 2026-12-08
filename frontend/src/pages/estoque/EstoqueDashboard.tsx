@@ -11,7 +11,7 @@ import { Badge } from "../../components/Badge";
 import { EmptyState } from "../../components/EmptyState";
 import { useToast } from "../../components/ToastProvider";
 import { getErrorMessage } from "../../lib/errors";
-import { formatDateTime } from "../../lib/format";
+import { formatCurrency, formatDateTime } from "../../lib/format";
 import { PhaseDurationChart, BarItem } from "../indicators/PhaseDurationChart";
 
 // Mesma paleta categórica validada usada no donut de status de OS em
@@ -25,6 +25,89 @@ const STATUS_DASHBOARD_COLORS: Record<StockStatus, string> = {
   EXCESSO: "#2a78d6",
 };
 const FALLBACK_COLOR = "#c3c2b7";
+
+// Indicadores de custo (08/12/2026): valor unitário = último custo sem ICMS do Sankhya. Peças sem custo ficam
+// fora das somas; a cobertura mostra quantas entraram, para ninguém ler o total como "estoque inteiro".
+function CustosSection({ costs, totalParts }: { costs: StockDashboard["costs"]; totalParts: number }) {
+  const coverage = totalParts > 0 ? Math.round((costs.partsWithCost / totalParts) * 100) : 0;
+  const assetItems: BarItem[] = costs.topAssetsByCost.map((a) => ({
+    key: a.assetId,
+    label: `${a.code} — ${a.name}`,
+    value: a.value,
+    displayValue: formatCurrency(a.value),
+    note: `${a.quantity} un.`,
+  }));
+  const partItems: BarItem[] = costs.topPartsByStockValue.map((p) => ({
+    key: p.partId,
+    label: `${p.code} — ${p.description}`,
+    value: p.stockValue,
+    displayValue: formatCurrency(p.stockValue),
+    note: `${p.stockQty} ${p.unit} × ${formatCurrency(p.unitCost)}`,
+  }));
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h2 className="text-base font-semibold text-foreground">Custos das peças</h2>
+        <p className="text-xs text-muted-foreground">
+          Valor unitário = último custo sem ICMS do Sankhya. Consumo valorado pelo custo atual da peça. Peças sem
+          valor cadastrado não entram nas somas.
+        </p>
+      </div>
+      <div className="kpi-grid onda grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <Card>
+          <p className="text-sm text-muted-foreground">Valor em estoque</p>
+          <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-foreground">{formatCurrency(costs.stockValue)}</p>
+        </Card>
+        <Card>
+          <p className="text-sm text-muted-foreground">Consumo em OS ({costs.windowDays} dias)</p>
+          <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+            {formatCurrency(costs.consumedValueWindow)}
+          </p>
+        </Card>
+        <Card>
+          <p className="text-sm text-muted-foreground">Consumo em OS (total)</p>
+          <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+            {formatCurrency(costs.consumedValueTotal)}
+          </p>
+          {costs.outboundWithoutCost > 0 && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              {costs.outboundWithoutCost} de {costs.outboundTotal} baixas sem valor
+            </p>
+          )}
+        </Card>
+        <Card>
+          <p className="text-sm text-muted-foreground">Peças com valor</p>
+          <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+            {costs.partsWithCost} <span className="text-base font-normal text-muted-foreground">de {totalParts}</span>
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">{coverage}% do cadastro</p>
+        </Card>
+      </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card>
+          <h2 className="mb-3 text-sm font-semibold text-foreground">Top 10 ativos por custo de peças</h2>
+          {assetItems.length > 0 ? (
+            <PhaseDurationChart items={assetItems} barColor="#4a3aa7" />
+          ) : (
+            <EmptyState
+              title="Nenhum consumo com valor ainda"
+              description="Aparece quando houver baixas aprovadas de peças que já têm valor unitário."
+            />
+          )}
+        </Card>
+        <Card>
+          <h2 className="mb-3 text-sm font-semibold text-foreground">Top 10 peças por valor em estoque</h2>
+          {partItems.length > 0 ? (
+            <PhaseDurationChart items={partItems} barColor="#1baf7a" />
+          ) : (
+            <EmptyState title="Nenhuma peça com saldo e valor cadastrado" />
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}
 
 function situacaoGiro(days: number | null): string {
   if (days === null) return "Nunca teve saída";
@@ -133,6 +216,9 @@ export function EstoqueDashboard() {
           )}
         </Card>
       </div>
+
+      {/* `costs` pode faltar enquanto o backend (Render) ainda não publicou a versão nova */}
+      {data.costs && <CustosSection costs={data.costs} totalParts={data.summary.totalParts} />}
 
       <Card>
         <h2 className="mb-3 text-sm font-semibold text-foreground">Quantidade por armário</h2>
