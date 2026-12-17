@@ -16,3 +16,11 @@ export function login(email: string, password: string) {
 export function fetchMe(token: string) {
   return apiRequest<AuthUser>("/auth/me", { token });
 }
+
+export function changeOwnPassword(token: string, currentPassword: string, newPassword: string) {
+  return apiRequest<null>("/auth/senha", {
+    method: "POST",
+    token,
+    body: { currentPassword, newPassword },
+  });
+}

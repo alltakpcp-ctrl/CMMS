@@ -3,7 +3,7 @@ import jwt, { SignOptions } from "jsonwebtoken";
 import { prisma } from "../../config/prisma";
 import { env } from "../../config/env";
 import { AppError } from "../../lib/AppError";
-import { LoginInput } from "./schema";
+import { ChangeOwnPasswordInput, LoginInput } from "./schema";
 
 function toPublicUser(user: {
   id: string;
@@ -58,4 +58,20 @@ export async function getMe(userId: string) {
   }
 
   return toPublicUser(user);
+}
+
+export async function changeOwnPassword(userId: string, { currentPassword, newPassword }: ChangeOwnPasswordInput) {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user || !user.active) {
+    throw new AppError(404, "USER_NOT_FOUND", "Usuário não encontrado.");
+  }
+
+  const currentMatches = await bcrypt.compare(currentPassword, user.passwordHash);
+  if (!currentMatches) {
+    // 422 (não 401): o front trata 401 como sessão expirada e derruba o login.
+    throw new AppError(422, "INVALID_CURRENT_PASSWORD", "Senha atual incorreta.");
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  await prisma.user.update({ where: { id: userId }, data: { passwordHash } });
 }

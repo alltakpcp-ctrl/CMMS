@@ -304,6 +304,20 @@ específicas via middleware dedicado (não via `authorize(role)`):
 - `canReceivePartRequests` — montar pedido de compra a partir de indicações pendentes, rejeitar indicação avulsa (`canReceivePartRequests()`); rota `/pedidos/montar` no front.
 - `canPurchase` — atuar na etapa de compras de um pedido já revisado pelo supervisor (`canPurchase()`); rota `/pedidos/compras` no front.
 
+### Autenticação e senha
+- Login por e-mail/senha (`POST /auth/login`) → JWT com `userId`/`role`, validade `JWT_EXPIRES_IN` (padrão 8h),
+  guardado no `localStorage` (`cmms.token`). `authenticate` só valida o token (não consulta o banco): desativar
+  um usuário ou trocar seu role só vale no próximo login.
+- **Troca da própria senha** (17/12/2026): `POST /auth/senha` (qualquer perfil logado), body
+  `{ currentPassword, newPassword }`; senha atual errada → `422 INVALID_CURRENT_PASSWORD` (não 401, para o front não
+  derrubar a sessão); nova senha segue a regra forte (`users/schema.ts#strongPasswordSchema` — 8+ caracteres,
+  maiúscula, número, especial) e precisa ser diferente da atual. UI: "Alterar minha senha" no menu do perfil
+  (`layout/AppLayout.tsx#MenuPerfil` → `components/AlterarSenhaModal.tsx`; regra espelhada em `lib/password.ts`).
+  Teste: `src/test/auth-change-password.test.ts`.
+- SUPERVISOR continua podendo **redefinir** a senha de qualquer usuário (`POST /users/:id/senha`, botão
+  "Redefinir senha" em `/cadastros/usuarios`). Não há "esqueci minha senha" nem troca obrigatória no 1º acesso.
+  A criação de usuário (`createUserSchema`) ainda aceita senha com só 6 caracteres — divergência conhecida.
+
 ### Tabela de permissões por etapa/ação
 
 | Ação / Etapa | OPERADOR | TECNICO | SUPERVISOR |
@@ -328,6 +342,7 @@ específicas via middleware dedicado (não via `authorize(role)`):
 | Subtarefas: abrir | ❌ | ✅ | ✅ |
 | Subtarefas: fechar/cancelar/reatribuir | ❌ | 🔒 só se dono (`assignedToId`) | ✅ qualquer uma |
 | (6) Ver indicadores | ❌ (fora do endpoint) | ✅ | ✅ |
+| Alterar a própria senha (menu do perfil) | ✅ | ✅ | ✅ |
 | Cadastros (ativos, setores, usuários) | ❌ | ❌ | ✅ |
 | Cadastro de peças (criar/editar/excluir) | ❌ | 🔓 com `canManageStock` | ✅ |
 | Estoque (consulta) | ❌ | ✅ | ✅ |

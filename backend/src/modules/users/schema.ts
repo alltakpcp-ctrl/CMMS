@@ -51,13 +51,17 @@ export const listTecnicosQuerySchema = z.object({
   excludeUserId: z.string().min(1).optional(),
 });
 
+// Regra forte de senha — compartilhada pela redefinição do supervisor e pela
+// troca da própria senha (auth/schema.ts#changeOwnPasswordSchema).
+export const strongPasswordSchema = z
+  .string()
+  .min(8, "Senha deve ter ao menos 8 caracteres.")
+  .regex(/[A-Z]/, "Senha deve conter ao menos uma letra maiúscula.")
+  .regex(/[0-9]/, "Senha deve conter ao menos um número.")
+  .regex(/[^A-Za-z0-9]/, "Senha deve conter ao menos um caractere especial.");
+
 export const changePasswordSchema = z.object({
-  password: z
-    .string()
-    .min(8, "Senha deve ter ao menos 8 caracteres.")
-    .regex(/[A-Z]/, "Senha deve conter ao menos uma letra maiúscula.")
-    .regex(/[0-9]/, "Senha deve conter ao menos um número.")
-    .regex(/[^A-Za-z0-9]/, "Senha deve conter ao menos um caractere especial."),
+  password: strongPasswordSchema,
 });
 
 export type CreateUserInput = z.infer<typeof createUserSchema>;

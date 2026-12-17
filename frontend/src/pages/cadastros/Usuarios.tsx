@@ -18,6 +18,7 @@ import { Badge } from "../../components/Badge";
 import { EmptyState } from "../../components/EmptyState";
 import { getErrorMessage } from "../../lib/errors";
 import { useToast } from "../../components/ToastProvider";
+import { validatePasswordRule } from "../../lib/password";
 
 interface CreateFormState {
   name: string;
@@ -48,14 +49,6 @@ const emptyCreateForm: CreateFormState = {
   sectorId: null,
   shiftId: null,
 };
-
-function validatePasswordRule(value: string): string | null {
-  if (value.length < 8) return "Senha deve ter ao menos 8 caracteres.";
-  if (!/[A-Z]/.test(value)) return "Senha deve conter ao menos uma letra maiúscula.";
-  if (!/[0-9]/.test(value)) return "Senha deve conter ao menos um número.";
-  if (!/[^A-Za-z0-9]/.test(value)) return "Senha deve conter ao menos um caractere especial.";
-  return null;
-}
 
 export default function Usuarios() {
   const { token, user: currentUser } = useAuth();

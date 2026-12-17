@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   Factory,
+  KeyRound,
   FilePlus2,
   LayoutDashboard,
   Layers,
@@ -31,6 +32,7 @@ import { useIdleLogout } from "../hooks/useIdleLogout";
 import { IdleWarningModal } from "../components/IdleWarningModal";
 import { NotificacoesBell } from "../components/NotificacoesBell";
 import { useTema } from "../lib/theme";
+import { AlterarSenhaModal } from "../components/AlterarSenhaModal";
 
 type BooleanFlagKey = { [K in keyof AuthUser]: AuthUser[K] extends boolean ? K : never }[keyof AuthUser];
 
@@ -84,6 +86,7 @@ function Marca() {
 function MenuPerfil({ nome, perfil, onSair }: { nome: string; perfil: string; onSair: () => void }) {
   const { tema, setTema } = useTema();
   const [aberto, setAberto] = useState(false);
+  const [alterandoSenha, setAlterandoSenha] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const escuro = tema === "dark";
 
@@ -105,7 +108,7 @@ function MenuPerfil({ nome, perfil, onSair }: { nome: string; perfil: string; on
         onClick={() => setAberto((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={aberto}
-        aria-label={`Perfil de ${nome}: tema e sair`}
+        aria-label={`Perfil de ${nome}: tema, senha e sair`}
         className="inline-flex h-9 items-center gap-2 rounded-md border border-input px-2.5 text-xs ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <span className="flex h-6 w-6 items-center justify-center rounded-full border bg-muted text-[10px] font-bold">
@@ -138,6 +141,18 @@ function MenuPerfil({ nome, perfil, onSair }: { nome: string; perfil: string; on
             {escuro ? <Sun /> : <Moon />}
             {escuro ? "Tema claro" : "Tema escuro"}
           </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={item}
+            onClick={() => {
+              setAlterandoSenha(true);
+              setAberto(false);
+            }}
+          >
+            <KeyRound />
+            Alterar minha senha
+          </button>
           <div className="-mx-1 my-1 h-px bg-border" />
           <button type="button" role="menuitem" className={item} onClick={onSair}>
             <LogOut />
@@ -145,6 +160,7 @@ function MenuPerfil({ nome, perfil, onSair }: { nome: string; perfil: string; on
           </button>
         </div>
       )}
+      {alterandoSenha && <AlterarSenhaModal onClose={() => setAlterandoSenha(false)} />}
     </div>
   );
 }

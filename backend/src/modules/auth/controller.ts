@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { loginSchema } from "./schema";
+import { changeOwnPasswordSchema, loginSchema } from "./schema";
 import * as authService from "./service";
 import { AppError } from "../../lib/AppError";
 
@@ -15,4 +15,13 @@ export async function meController(req: Request, res: Response) {
   }
   const user = await authService.getMe(req.user.userId);
   res.json(user);
+}
+
+export async function changeOwnPasswordController(req: Request, res: Response) {
+  if (!req.user) {
+    throw new AppError(401, "UNAUTHENTICATED", "Token de autenticação ausente.");
+  }
+  const input = changeOwnPasswordSchema.parse(req.body);
+  await authService.changeOwnPassword(req.user.userId, input);
+  res.status(204).send();
 }
